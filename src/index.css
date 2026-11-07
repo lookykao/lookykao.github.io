@@ -2,20 +2,8 @@
   box-sizing: border-box;
 }
 
-html {
-  background: #f7f3ec;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  background: #f7f3ec;
-  color: #241f1a;
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC",
-    "Microsoft JhengHei", sans-serif;
-}
+html { background: #f6f3ec; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
 
 button,
 input,
