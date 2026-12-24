@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>2026 年度電影清單</title>
+<meta name="description" content="2026 年度電影清單，共 19 部：院線 15 部、影展 3 部、串流 1 部。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#14110d; --surface:#1e1a14; --plaque:#241d13;
+  --text:#e8dcc0; --dim:#a5936f; --border:#3a3122;
+  --accent:#c9a35c; --on-accent:#1a1408; --star-off:#4a3d26;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;cursor:pointer;min-height:36px}
+select{min-height:36px;font:inherit}
+.wrap{max-width:1024px;margin:0 auto;padding:0 16px 64px}
+@media(min-width:640px){.wrap{padding:0 24px 64px}}
+
+/* Marquee header */
+header{padding:36px 0 20px;text-align:center}
+.kicker{margin:0;font-size:11px;letter-spacing:.5em;text-indent:.5em;color:var(--dim)}
+h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent:.2em;line-height:1.25}
+@media(min-width:640px){h1{font-size:38px}}
+.rule{display:flex;align-items:center;gap:12px;max-width:320px;margin:16px auto 0}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--border)}
+.rule i{font-style:normal;font-size:8px;color:var(--accent)}
+.stats{margin:12px 0 0;font-size:14px;color:var(--dim);letter-spacing:.06em}
+.stats b{color:var(--accent);font-weight:600;font-size:16px}
+
+/* Controls */
+.controls{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 0;
+}
+.filters{display:flex;gap:2px;flex-wrap:wrap}
+.filters button{
+  background:none;border:0;padding:8px 12px;font-size:15px;letter-spacing:.25em;text-indent:.1em;color:var(--dim);
+}
+.filters button[aria-pressed="true"]{
+  color:var(--accent);text-decoration:underline;text-decoration-color:var(--accent);
+  text-underline-offset:8px;text-decoration-thickness:1px;
+}
+.filters button:hover{color:var(--text)}
+.filters button[aria-pressed="true"]:hover{color:var(--accent)}
+.sort{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.2em;color:var(--dim)}
+.sort select{
+  background:#171310;color:var(--text);border:1px solid var(--border);
+  padding:6px 8px;font-size:14px;letter-spacing:.05em;border-radius:0;outline:none;
+}
+.sort select:focus-visible,.filters button:focus-visible,.tile:focus-visible,.close:focus-visible{
+  outline:1px solid var(--accent);outline-offset:2px;
+}
+.count{margin:14px 0 0;text-align:center;font-size:12px;letter-spacing:.15em;color:var(--dim);min-height:16px}
+
+/* Poster wall */
+.wall{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:28px 12px;
+  align-items:start;padding-top:20px;
+}
+@media(min-width:640px){.wall{grid-template-columns:repeat(4,1fr);gap:32px 16px}}
+@media(min-width:1024px){.wall{grid-template-columns:repeat(5,1fr)}}
+.tile{background:none;border:0;padding:0;text-align:left;color:inherit;min-width:0;display:block;width:100%}
+.frame{
+  position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--plaque);
+  box-shadow:0 0 0 1px rgba(201,163,92,.35),0 10px 24px rgba(0,0,0,.55);
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.tile:hover .frame,.tile:focus-visible .frame{
+  transform:translateY(-4px);
+  box-shadow:0 0 0 1px rgba(201,163,92,.6),0 16px 30px rgba(0,0,0,.6);
+}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .45s ease}
+.frame img.loaded{opacity:1}
+.plaque{
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:12px;text-align:center;background:var(--plaque);
+}
+.frame.broken img{display:none}
+.frame.broken .plaque{display:flex}
+.plaque .pt{font-size:16px;font-weight:600;line-height:1.5;color:var(--accent);letter-spacing:.08em}
+.plaque .pd{font-size:11px;color:var(--dim);letter-spacing:.1em}
+.meta{display:block;padding:8px 2px 0}
+.meta .t{display:block;
+  margin:0;font-size:13px;font-weight:500;line-height:1.35;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.meta .stars{display:block;margin-top:2px;font-size:11px;line-height:16px;letter-spacing:.15em;color:var(--accent)}
+.meta .stars .off{color:var(--star-off)}
+.meta .stars.none{color:transparent}
+.meta .sub{display:block;margin-top:2px;font-size:11px;color:var(--dim);white-space:nowrap;letter-spacing:.05em}
+.empty{padding:80px 0;text-align:center;font-size:16px;letter-spacing:.2em;color:var(--dim)}
+
+/* Detail sheet */
+.overlay{
+  position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.78);
+}
+.overlay.open{display:flex}
+@media(min-width:640px){.overlay{align-items:center}}
+.sheet{
+  width:100%;max-width:512px;max-height:92dvh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);
+  padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+@media(min-width:640px){.sheet{margin:16px;padding-bottom:20px}}
+.detail{display:flex;gap:20px}
+.detail .frame{width:128px;flex:none}
+@media(min-width:640px){.detail .frame{width:160px}}
+.detail .info{min-width:0;flex:1}
+.detail h2{margin:0;font-size:24px;font-weight:700;line-height:1.35;letter-spacing:.04em}
+.detail .orig{margin:4px 0 0;font-size:14px;color:var(--dim);line-height:1.5}
+.detail dl{margin:16px 0 0;font-size:14px}
+.detail dl div{display:flex;gap:12px;margin-top:6px}
+.detail dt{flex:none;letter-spacing:.25em;color:var(--dim)}
+.detail dd{margin:0;line-height:1.5}
+.detail .rating{margin:12px 0 0;font-size:16px;letter-spacing:.15em;color:var(--accent)}
+.detail .rating .off{color:var(--star-off)}
+.detail .rating span.n{margin-left:8px;font-size:14px;letter-spacing:.05em;color:var(--dim)}
+.review{
+  margin:20px 0 0;border-top:1px solid var(--border);padding-top:16px;
+  font-size:15px;line-height:1.8;
+}
+.sheet .actions{margin-top:24px;display:flex}
+.close{
+  flex:1;background:none;border:1px solid var(--border);color:var(--dim);
+  padding:10px 16px;font-size:14px;letter-spacing:.3em;text-indent:.3em;
+}
+.close:hover{border-color:var(--accent);color:var(--accent)}
+@media(prefers-reduced-motion:reduce){
+  .frame,.frame img{transition:none}
+  .tile:hover .frame{transform:none}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="kicker">2026 · CINEMA</p>
+    <h1>年度電影清單</h1>
+    <div class="rule" aria-hidden="true"><i>◆</i></div>
+    <p class="stats" id="stats"></p>
+  </header>
+
+  <div class="controls">
+    <div class="filters" role="group" aria-label="依來源篩選" id="filters"></div>
+    <label class="sort">排序
+      <select id="sort" aria-label="排序方式">
+        <option value="added">加入順序</option>
+        <option value="rating">評分</option>
+        <option value="month">月份</option>
+      </select>
+    </label>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="wall" id="wall"></div>
+  <p class="empty" id="empty" hidden>這個來源還沒有電影</p>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title" id="sheet"></div>
+</div>
+
+<script>
+var MOVIES = [
+  {
+    "title": "當風吹來奈義町",
+    "original_title": "ナギダイアリー / Nagi Notes",
+    "director": "深田晃司",
+    "year": 2026,
+    "country": "日本／法國",
+    "source": "院線",
+    "poster_url": "https://www.atmovies.com.tw/photo101/fnja28551050/pl_fnja28551050.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": 12
+  },
+  {
+    "title": "黑球",
+    "original_title": "La bola negra",
+    "director": "哈維爾·卡爾沃、哈維爾·安布羅西",
+    "year": 2026,
+    "country": "西班牙／法國",
+    "source": "院線",
+    "poster_url": "https://www.atmovies.com.tw/photo101/fbes35511966/pl_fbes35511966.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": 12
+  },
+  {
+    "title": "哥吉拉-0.0",
+    "original_title": "ゴジラ-0.0 / Godzilla Minus Zero",
+    "director": "山崎貴",
+    "year": 2026,
+    "country": "日本",
+    "source": "院線",
+    "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20261008001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": 12
+  },
+  {
+    "title": "事到如今還談什麼愛",
+    "original_title": "このごにおよんで愛など / Between Two Lovers",
+    "director": "廣瀨奈奈子",
+    "year": 2026,
+    "country": "日本／台灣",
+    "source": "影展",
+    "poster_url": "https://k2pic.com/wp/wp-content/uploads/2026/08/KONOGO_Mimage_0825_ol_縦_jp.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "橘子味婚禮",
+    "original_title": "Mariage au goût d'orange",
+    "director": "克里斯多福·歐諾黑",
+    "year": 2026,
+    "country": "法國",
+    "source": "影展",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/O/fofr42007277/poster/pl_fofr42007277_0001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "善男信女",
+    "original_title": "We Are Born Good",
+    "director": "楊兩全",
+    "year": 2026,
+    "country": "香港",
+    "source": "院線",
+    "poster_url": "https://www.atmovies.com.tw/photo101/fwcn36563084/pl_fwcn36563084.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "黑之牛",
+    "original_title": "黒の牛 / Black Ox",
+    "director": "蔦哲一朗",
+    "year": 2024,
+    "country": "台灣／日本／美國",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/B/fbtw39175185/poster/pl_fbtw39175185_0001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "奧德賽",
+    "original_title": "The Odyssey",
+    "director": "克里斯多福·諾蘭",
+    "year": 2026,
+    "country": "英國／美國",
+    "source": "院線",
+    "poster_url": "https://www.atmovies.com.tw/photo101/foen33764258/pl_foen33764258.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "雙囍",
+    "original_title": "Double Happiness",
+    "director": "許承傑",
+    "year": 2026,
+    "country": "台灣",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/D/fdcn24585305/poster/pl_fdcn24585305_0001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "假如愛有如果",
+    "original_title": "가능한 사랑 / Possible Love",
+    "director": "李滄東",
+    "year": 2026,
+    "country": "韓國／美國",
+    "source": "串流",
+    "poster_url": "https://wimg.mk.co.kr/news/cms/202610/15/news-p.v1.20261015.203586daf07e4b9c914de8f161941723_P1.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "魅影巨星",
+    "original_title": "Mother Mary",
+    "director": "大衛·羅利",
+    "year": 2026,
+    "country": "英國／芬蘭／德國／美國",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/M/fmen27200708/poster/pl_fmen27200708_0001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "驀然回首",
+    "original_title": "ルックバック / Look Back",
+    "director": "押山清高",
+    "year": 2024,
+    "country": "日本",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2024/L/fljp31711040/poster/pl_fljp31711040_0003.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "情感的價值",
+    "original_title": "Affeksjonsverdi / Sentimental Value",
+    "director": "尤沃金提爾",
+    "year": 2025,
+    "country": "挪威／德國／丹麥／法國／瑞典",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/S/fsno27714581/poster/pl_fsno27714581_0002.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "哈姆奈特",
+    "original_title": "Hamnet",
+    "director": "趙婷",
+    "year": 2025,
+    "country": "英國／美國",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/H/fhen14905854/poster/pl_fhen14905854_0002.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "終戰那一天",
+    "original_title": "The Day the War Ended",
+    "director": "盧慈穎",
+    "year": 2026,
+    "country": "台灣",
+    "source": "院線",
+    "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260724011.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "傳奇女伶 高菊花",
+    "original_title": "La Paloma",
+    "director": "盧元奇",
+    "year": 2025,
+    "country": "台灣",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/L/flcn71663219/poster/pl_flcn71663219_0001.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "獨奏者之舞",
+    "original_title": "The Dance of a Soloist",
+    "director": "李立劭",
+    "year": 2026,
+    "country": "台灣",
+    "source": "影展",
+    "poster_url": "https://p0.pipi.cn/mediaplus/bigdata_crawler_media/e42958bf4943cb5c29801483557f1cc92e970.jpg?imageMogr2/thumbnail/2500x2500%3E",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "神木之島",
+    "original_title": "The Island and the Trees",
+    "director": "李香秀",
+    "year": 2026,
+    "country": "台灣",
+    "source": "院線",
+    "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260505004.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "極限返航",
+    "original_title": "Project Hail Mary",
+    "director": "菲爾·洛德、克里斯多福·米勒",
+    "year": 2026,
+    "country": "美國",
+    "source": "院線",
+    "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/P/fpen12042730/poster/pl_fpen12042730_0002.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  }
+];
+var SOURCES = ["全部", "院線", "串流", "影展"];
+var state = { source: "全部", sort: "added" };
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+function starsHtml(rating) {
+  if (rating == null) return '<span class="stars none" aria-hidden="true">★</span>';
+  var full = Math.round(rating);
+  var off = Math.max(0, 5 - full);
+  return '<span class="stars" aria-label="' + rating + ' 星">' +
+    "★".repeat(full) + (off ? '<span class="off">' + "★".repeat(off) + "</span>" : "") +
+    "</span>";
+}
+function frameHtml(m, eager) {
+  var plaque = '<div class="plaque"><span class="pt">' + esc(m.title) + "</span>" +
+    (m.director ? '<span class="pd">' + esc(m.director) + "</span>" : "") + "</div>";
+  if (!m.poster_url) return '<div class="frame broken">' + plaque + "</div>";
+  return '<div class="frame">' +
+    '<img src="' + esc(m.poster_url) + '" alt="《' + esc(m.title) + '》海報"' +
+    (eager ? "" : ' loading="lazy"') +
+    ' onload="this.classList.add(\'loaded\')" onerror="this.parentNode.classList.add(\'broken\')">' +
+    plaque + "</div>";
+}
+
+function renderStats() {
+  var rated = MOVIES.filter(function (m) { return m.rating != null; });
+  var bySource = {};
+  MOVIES.forEach(function (m) { bySource[m.source] = (bySource[m.source] || 0) + 1; });
+  var parts = ["今年看了 <b>" + MOVIES.length + "</b> 部"];
+  var src = SOURCES.slice(1).filter(function (s) { return bySource[s]; })
+    .map(function (s) { return s + " " + bySource[s]; }).join(" · ");
+  if (src) parts.push(src);
+  if (rated.length) {
+    var avg = rated.reduce(function (a, m) { return a + m.rating; }, 0) / rated.length;
+    parts.push("平均 <b>" + avg.toFixed(1) + "</b> 星");
+  }
+  document.getElementById("stats").innerHTML = parts.join("　·　");
+}
+
+function renderFilters() {
+  document.getElementById("filters").innerHTML = SOURCES.map(function (s) {
+    return '<button type="button" data-source="' + s + '" aria-pressed="' +
+      (state.source === s) + '">' + s + "</button>";
+  }).join("");
+}
+
+function visibleMovies() {
+  var list = MOVIES.map(function (m, i) { return { m: m, i: i }; })
+    .filter(function (x) { return state.source === "全部" || x.m.source === state.source; });
+  list.sort(function (a, b) {
+    var pa = a.m.poster_url ? 0 : 1, pb = b.m.poster_url ? 0 : 1;
+    if (pa !== pb) return pa - pb;
+    if (state.sort === "rating")
+      return ((b.m.rating == null ? -1 : b.m.rating) - (a.m.rating == null ? -1 : a.m.rating)) || (a.i - b.i);
+    if (state.sort === "month")
+      return ((a.m.watched_month == null ? 99 : a.m.watched_month) -
+              (b.m.watched_month == null ? 99 : b.m.watched_month)) || (a.i - b.i);
+    return a.i - b.i;
+  });
+  return list;
+}
+
+function renderWall() {
+  var list = visibleMovies();
+  document.getElementById("count").textContent =
+    state.source === "全部" ? "" : state.source + " · " + list.length + " 部";
+  document.getElementById("empty").hidden = list.length > 0;
+  document.getElementById("wall").innerHTML = list.map(function (x) {
+    var m = x.m;
+    var sub = [m.watched_month ? m.watched_month + "月" : null, m.source]
+      .filter(Boolean).join(" · ");
+    return '<button type="button" class="tile" data-index="' + x.i +
+      '" aria-label="查看《' + esc(m.title) + '》詳情">' +
+      frameHtml(m, false) +
+      '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
+      starsHtml(m.rating) +
+      '<span class="sub">' + esc(sub) + "</span></span></button>";
+  }).join("");
+}
+
+function openDetail(i) {
+  var m = MOVIES[i];
+  var rows = "";
+  if (m.director) rows += "<div><dt>導演</dt><dd>" + esc(m.director) + "</dd></div>";
+  var yc = [m.year, m.country].filter(Boolean).join(" · ");
+  if (yc) rows += "<div><dt>年份</dt><dd>" + esc(yc) + "</dd></div>";
+  rows += "<div><dt>來源</dt><dd>" + esc(m.source) +
+    (m.watched_month ? " · 2026 年 " + m.watched_month + " 月" : "") + "</dd></div>";
+  var rating = "";
+  if (m.rating != null) {
+    var full = Math.round(m.rating), off = Math.max(0, 5 - full);
+    rating = '<p class="rating">' + "★".repeat(full) +
+      (off ? '<span class="off">' + "★".repeat(off) + "</span>" : "") +
+      '<span class="n">' + m.rating + " 星</span></p>";
+  }
+  document.getElementById("sheet").innerHTML =
+    '<div class="detail">' + frameHtml(m, true) +
+    '<div class="info"><h2 id="d-title">' + esc(m.title) + "</h2>" +
+    (m.original_title ? '<p class="orig">' + esc(m.original_title) + "</p>" : "") +
+    "<dl>" + rows + "</dl>" + rating + "</div></div>" +
+    (m.review ? '<p class="review">' + esc(m.review) + "</p>" : "") +
+    '<div class="actions"><button type="button" class="close" id="close">關閉</button></div>';
+  document.getElementById("overlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+  document.getElementById("close").focus();
+}
+function closeDetail() {
+  document.getElementById("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+document.getElementById("filters").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-source]");
+  if (!btn) return;
+  state.source = btn.getAttribute("data-source");
+  renderFilters();
+  renderWall();
+});
+document.getElementById("sort").addEventListener("change", function (e) {
+  state.sort = e.target.value;
+  renderWall();
+});
+document.getElementById("wall").addEventListener("click", function (e) {
+  var tile = e.target.closest(".tile");
+  if (tile) openDetail(Number(tile.getAttribute("data-index")));
+});
+document.getElementById("overlay").addEventListener("click", function (e) {
+  if (e.target === this || e.target.id === "close") closeDetail();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeDetail();
+});
+
+renderStats();
+renderFilters();
+renderWall();
+</script>
+</body>
+</html>
