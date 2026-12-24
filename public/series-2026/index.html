@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="2026 年度影集清單，共 17 部：追劇中 4 部、追完 12 部、棄劇 1 部。">
+<link rel="icon" href="data:,">
+<title>2026 年度影集清單</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#10151d;
+    --surface:#171e29;
+    --surface-2:#1c2534;
+    --text:#dbe2ec;
+    --dim:#8b99ad;
+    --faint:#64748a;
+    --border:#2a3444;
+    --accent:#d9a45b;
+    --green:#8fb996;
+    --blue:#93a7c4;
+    --grey:#5d6a7d;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg);scrollbar-color:#39465a var(--bg)}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--text);
+    background:
+      radial-gradient(120% 42rem at 50% -12rem, rgba(233,214,178,.13), rgba(233,214,178,0) 62%),
+      radial-gradient(90% 30rem at 50% -8rem, rgba(148,178,219,.10), rgba(148,178,219,0) 65%),
+      var(--bg);
+    background-attachment:fixed;
+    font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit;color:inherit}
+  button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .wrap{width:min(1120px,100%);margin:0 auto;padding:44px 28px 72px}
+  header{text-align:center;padding:8px 0 28px}
+  .kicker{margin:0;color:var(--dim);font-size:11px;letter-spacing:.52em;text-indent:.52em}
+  h1{margin:12px 0 0;font-size:clamp(32px,5vw,46px);line-height:1.25;font-weight:900;letter-spacing:.2em;text-indent:.2em}
+  .rule{display:flex;align-items:center;gap:14px;width:min(320px,72vw);margin:22px auto 0;color:var(--accent);font-size:8px}
+  .rule::before,.rule::after{content:"";height:1px;flex:1;background:var(--border)}
+  .stats{margin:18px 0 0;color:var(--dim);font-size:14px;letter-spacing:.08em;line-height:1.9}
+  .stats b{color:var(--accent);font-size:17px;font-weight:600}
+  .controls{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0}
+  .control-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+  .control-row + .control-row{margin-top:4px;border-top:1px solid rgba(42,52,68,.62);padding-top:8px}
+  .group{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}
+  .group-label{margin-right:6px;color:var(--faint);font-size:12px;letter-spacing:.22em}
+  .chip{min-height:36px;border:0;background:transparent;padding:7px 10px;color:var(--dim);font-size:14px;letter-spacing:.14em;cursor:pointer;position:relative}
+  .chip:hover{color:var(--text)}
+  .chip[aria-pressed="true"]{color:var(--accent)}
+  .chip[aria-pressed="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1px;background:var(--accent)}
+  .platform-chip{font-size:12px;letter-spacing:.08em}
+  .sort-wrap{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;letter-spacing:.22em}
+  select{min-height:36px;border:1px solid var(--border);border-radius:0;background:#10151d;color:var(--text);padding:6px 30px 6px 10px;font:inherit;font-size:14px;letter-spacing:.08em}
+  .count{min-height:20px;margin:16px 0 0;color:var(--faint);font-size:12px;letter-spacing:.18em;text-align:center}
+  .wall{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 22px;padding-top:24px;align-items:start}
+  .show{display:block;width:100%;min-width:0;border:0;background:transparent;padding:0;text-align:left;cursor:pointer}
+  .poster-frame{
+    position:relative;aspect-ratio:2/3;width:100%;overflow:hidden;background:var(--surface-2);
+    box-shadow:0 0 0 1px rgba(219,226,236,.14),0 14px 30px rgba(0,0,0,.55);
+    transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .show:hover .poster-frame,.show:focus-visible .poster-frame{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(217,164,91,.45),0 20px 38px rgba(0,0,0,.62)}
+  .poster-frame img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center;opacity:0;transition:opacity .45s ease}
+  .poster-frame img.loaded{opacity:1}
+  .poster-plate{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:18px 14px;text-align:center;
+    background:radial-gradient(110% 70% at 50% 0%,rgba(217,164,91,.10),rgba(217,164,91,0) 60%),linear-gradient(180deg,#1d2737,#141b27);
+  }
+  .poster-plate::before,.poster-plate::after{content:"";width:32px;height:1px;background:rgba(217,164,91,.62)}
+  .plate-title{color:var(--accent);font-size:17px;font-weight:600;line-height:1.55}
+  .plate-original{color:var(--dim);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+  .progress-track{position:absolute;z-index:2;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.48)}
+  .progress-fill{display:block;height:100%;background:var(--accent)}
+  .meta{padding:11px 2px 0}
+  .title{margin:0;color:var(--text);font-size:15px;font-weight:600;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .original{margin:3px 0 0;color:var(--dim);font-size:11px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stars{min-height:18px;margin-top:5px;color:var(--accent);font-size:11px;line-height:18px;letter-spacing:.16em}
+  .stars .empty{color:#3d3423}
+  .stars .blank{color:transparent}
+  .status-line,.platform-line{display:flex;align-items:center;gap:7px;min-width:0;color:var(--dim);font-size:11px;line-height:1.55;white-space:nowrap}
+  .status-line{margin-top:2px}
+  .platform-line{color:var(--faint)}
+  .status-line span:last-child,.platform-line{overflow:hidden;text-overflow:ellipsis}
+  .dot{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+  .dot-watching{background:var(--accent)}
+  .dot-done{background:var(--green)}
+  .dot-want{background:var(--blue)}
+  .dot-dropped{background:var(--grey)}
+  .empty-state{grid-column:1/-1;padding:72px 16px;text-align:center;color:var(--dim);font-size:16px;letter-spacing:.18em}
+  .skeleton-poster{aspect-ratio:2/3;background:linear-gradient(180deg,#1c2534,#151d29);box-shadow:0 0 0 1px rgba(219,226,236,.08)}
+  .skeleton-line{height:12px;margin-top:12px;background:#1c2534}
+  .skeleton-line.short{width:62%}
+  footer{margin-top:58px;color:var(--faint);font-size:12px;letter-spacing:.32em;text-align:center}
+  dialog{border:0;padding:0;background:transparent;color:var(--text);width:min(680px,calc(100vw - 28px));max-height:calc(100dvh - 28px)}
+  dialog::backdrop{background:rgba(3,6,11,.78)}
+  .panel{position:relative;max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);background:var(--surface);padding:28px;box-shadow:0 28px 70px rgba(0,0,0,.62)}
+  .detail-grid{display:grid;grid-template-columns:168px minmax(0,1fr);gap:28px;align-items:start}
+  .detail-poster{width:168px}
+  .detail-poster .poster-frame{box-shadow:0 0 0 1px rgba(219,226,236,.16),0 18px 36px rgba(0,0,0,.58)}
+  .detail-copy{min-width:0;padding-right:28px}
+  .detail-copy h2{margin:2px 0 0;font-size:28px;line-height:1.4;font-weight:700;letter-spacing:.04em}
+  .detail-original{margin:8px 0 0;color:var(--dim);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+  .detail-stars{margin-top:16px;color:var(--accent);font-size:16px;letter-spacing:.16em}
+  .detail-stars .empty{color:#3d3423}
+  .detail-stars span:last-child{margin-left:8px;color:var(--dim);font-size:13px;letter-spacing:.08em}
+  dl{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px 16px;margin:22px 0 0;font-size:14px;line-height:1.65}
+  dt{color:var(--dim);letter-spacing:.18em}
+  dd{margin:0;overflow-wrap:anywhere}
+  .review{margin:24px 0 0;border-top:1px solid var(--border);padding-top:18px;font-size:16px;line-height:1.9}
+  .close{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--dim);font-size:24px;line-height:1;cursor:pointer}
+  .close:hover{color:var(--text);background:rgba(219,226,236,.07)}
+  @media (max-width:900px){
+    .wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
+  }
+  @media (max-width:640px){
+    .wrap{padding:34px 16px 58px}
+    header{padding-bottom:24px}
+    h1{font-size:31px}
+    .stats{font-size:13px}
+    .control-row{align-items:flex-start}
+    .sort-wrap{margin-left:auto}
+    .wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 12px;padding-top:20px}
+    .meta{padding-top:9px}
+    .title{font-size:13px}
+    .original{font-size:10px}
+    .status-line,.platform-line{font-size:10px}
+    .panel{padding:20px}
+    .detail-grid{grid-template-columns:112px minmax(0,1fr);gap:18px}
+    .detail-poster{width:112px}
+    .detail-copy{padding-right:18px}
+    .detail-copy h2{font-size:21px}
+    .detail-original{font-size:12px}
+    dl{grid-template-columns:42px minmax(0,1fr);gap:7px 10px;margin-top:16px;font-size:13px}
+    .review{font-size:15px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .controls,.count,footer{display:none}
+    .wall{grid-template-columns:repeat(4,1fr)}
+    .title{color:#111}.original,.status-line,.platform-line,.stats{color:#555}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="kicker">2026 · SERIES</p>
+    <h1>年度影集清單</h1>
+    <div class="rule" aria-hidden="true">◆</div>
+    <p class="stats">今年追了 <b>17</b> 部　·　追劇中 <b>4</b> 部　·　追完 <b>12</b> 部　·　棄劇 <b>1</b> 部　·　平均 <b>4.5</b> 星</p>
+  </header>
+
+  <div class="controls">
+    <div class="control-row">
+      <div class="group" role="group" aria-label="依追劇狀態篩選">
+        <span class="group-label">狀態</span>
+        <button class="chip" type="button" data-status="全部" aria-pressed="true">全部</button>
+        <button class="chip" type="button" data-status="追劇中" aria-pressed="false">追劇中</button>
+        <button class="chip" type="button" data-status="追完" aria-pressed="false">追完</button>
+        <button class="chip" type="button" data-status="想看" aria-pressed="false">想看</button>
+        <button class="chip" type="button" data-status="棄劇" aria-pressed="false">棄劇</button>
+      </div>
+      <label class="sort-wrap">排序
+        <select id="sort" aria-label="排序方式">
+          <option value="added">加入順序</option>
+          <option value="rating">評分</option>
+        </select>
+      </label>
+    </div>
+    <div class="control-row">
+      <div class="group" id="platforms" role="group" aria-label="依平台篩選">
+        <span class="group-label">平台</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="count" id="count" aria-live="polite"></p>
+  <main class="wall" id="wall" aria-label="2026 年度影集海報牆">
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+    <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+  </main>
+  <noscript><p class="empty-state">請啟用 JavaScript 以瀏覽影集牆。</p></noscript>
+  <footer>— 2026 —</footer>
+</div>
+
+<dialog id="detail" aria-label="影集詳情">
+  <div class="panel" id="detail-panel"></div>
+</dialog>
+
+<script>
+var SHOWS = [
+  {"title":"夢響年代","original_title":"천천히 강렬하게 (Tantara)","country":"韓國／韓語","platform":"Netflix","season":"1季（分3部）","episodes":22,"year":2026,"status":"追劇中","progress":"第二部完（第15集）","rating":null,"review":null,"poster_url":"https://i.mydramalist.com/m00Ydq_2f.jpg"},
+  {"title":"疑犯追蹤","original_title":"Person of Interest","country":"美國／英語","platform":"Netflix","season":"全5季","episodes":103,"year":2011,"status":"追完","progress":null,"rating":5,"review":"神劇，AI時代必看","poster_url":"https://upload.wikimedia.org/wikipedia/en/9/9c/Person_of_Interest_Season_1.jpg"},
+  {"title":"深夜食堂","original_title":"深夜食堂 (Shinya Shokudō / Midnight Diner)","country":"日本／日語","platform":"Netflix","season":"全6季","episodes":60,"year":2009,"status":"追劇中","progress":"有一搭沒一搭","rating":4,"review":null,"poster_url":"https://upload.wikimedia.org/wikipedia/en/8/8e/Midnight_Diner_%28Japanese_TV_series%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled"},
+  {"title":"直到T恤乾了為止","original_title":"Tシャツが乾くまで","country":"日本／日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2026/06/792749.jpg"},
+  {"title":"有人剛好提起我嗎？","original_title":"俺のこと、なんか言ってた？","country":"日本／日語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/did-someone-happen-to-mention-me-20261020__body-01.webp.webp"},
+  {"title":"政界怪盜","original_title":"ポリティカルパン (POLITICALUPIN)","country":"日本／日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://ni.yam.com/20261214/japan_entertainment_20261214_06-93b563436c1d750a.webp"},
+  {"title":"銀河的一票","original_title":"銀河の一票","country":"日本／日語","platform":"friDay影音","season":"第1季","episodes":11,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://vbmspic.video.friday.tw/GROUP/4903/4903_58128_L.jpg"},
+  {"title":"頭號外交官","original_title":"The Diplomat","country":"美國／英語","platform":"Netflix","season":"全4季","episodes":30,"year":2023,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://web-assets.wearebond.com/diplomat_ver6_xlg.jpg"},
+  {"title":"辯護律師","original_title":"Matlock","country":"美國／英語","platform":"Netflix","season":"2季","episodes":35,"year":2024,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://image.tmdb.org/t/p/w1280/uSDKhPhcnUpcQVrJo4Nrgdjr7y1.jpg"},
+  {"title":"地獄占星師","original_title":"地獄に堕ちるわよ (Straight to Hell)","country":"日本／日語","platform":"Netflix","season":"第1季","episodes":9,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://blog.asianwiki.com/wp-content/uploads/2026/01/Straight_to_Hell-SM1.jpg"},
+  {"title":"大熊餐廳","original_title":"The Bear","country":"美國／英語","platform":"Disney+","season":"全5季","episodes":46,"year":2022,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://upload.wikimedia.org/wikipedia/en/5/54/The_Bear_season_5.png"},
+  {"title":"莎拉的真偽人生","original_title":"레이디 두아 (The Art of Sarah)","country":"韓國／韓語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://thumb.wikimedia.org/wikipedia/en/thumb/8/87/The_Art_of_Sarah_poster.png/250px-The_Art_of_Sarah_poster.png"},
+  {"title":"愛情怎麼翻譯？","original_title":"이 사랑 통역 되나요? (Can This Love Be Translated?)","country":"韓國／韓語","platform":"Netflix","season":"第1季","episodes":12,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/6/64/%EC%9D%B4_%EC%82%AC%EB%9E%91_%ED%86%B5%EC%97%AD_%EB%90%98%EB%82%98%EC%9A%94_poster.png"},
+  {"title":"晚酌的流派","original_title":"晩酌の流儀 (My Perfect Evening Drink)","country":"日本／日語","platform":"Hami Video","season":"全5季","episodes":72,"year":2022,"status":"追劇中","progress":null,"rating":null,"review":"是配晚餐的小菜","poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2023/06/585006_01.jpg"},
+  {"title":"有一天，會想念這個味道","original_title":"この味もまたいつか恋しくなる (Aftertaste)","country":"日本／日語","platform":"Hami Video","season":"第1季（前後編）","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"poster_url":"https://realsound.jp/wp-content/uploads/2026/09/20260919-konoazi-17.jpg"},
+  {"title":"非常律師南田南","original_title":"南田南弁護士は天才肌","country":"日本／日語","platform":"Netflix","season":"第1季","episodes":11,"year":2026,"status":"棄劇","progress":"看到第3集","rating":null,"review":null,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/extraordinary-attorney-minami-netflix-2026-poster.webp"},
+  {"title":"百日謊言","original_title":"100일의 거짓말 (100 Days of Deception)","country":"韓國／韓語","platform":"Netflix","season":"第1季","episodes":16,"year":2026,"status":"追劇中","progress":"看到第3集","rating":null,"review":null,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/8/8f/100%EC%9D%BC%EC%9D%98_%EA%B1%B0%EC%A7%93%EB%A7%90_poster.png"}
+];
+
+var STATUS_CLASS = {"追劇中":"dot-watching","追完":"dot-done","想看":"dot-want","棄劇":"dot-dropped"};
+var state = {status:"全部", platform:"全部", sort:"added"};
+var wall = document.getElementById("wall");
+var count = document.getElementById("count");
+var platformGroup = document.getElementById("platforms");
+var dialog = document.getElementById("detail");
+var panel = document.getElementById("detail-panel");
+
+function esc(value){
+  return String(value == null ? "" : value).replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function seasonLabel(show){
+  var parts = [];
+  if(show.season) parts.push(show.season);
+  if(show.episodes) parts.push("全" + show.episodes + "集");
+  return parts.join(" · ");
+}
+function starsHTML(rating){
+  if(rating == null) return '<span class="blank" aria-hidden="true">★</span>';
+  var full = Math.round(rating);
+  return '<span aria-label="' + esc(rating) + ' 星">' + "★".repeat(full) +
+    '<span class="empty">' + "★".repeat(Math.max(0,5-full)) + "</span></span>";
+}
+function progressFraction(show){
+  if(show.status !== "追劇中" || !show.progress || !show.episodes) return null;
+  var match = show.progress.match(/[Ee](\d+)/) || show.progress.match(/第\s*(\d+)\s*集/);
+  if(!match) return null;
+  var episode = Number(match[1]);
+  if(!isFinite(episode) || episode <= 0) return null;
+  return Math.min(1, episode / show.episodes);
+}
+function posterHTML(show, eager){
+  var fraction = progressFraction(show);
+  var progress = fraction == null ? "" :
+    '<span class="progress-track" aria-hidden="true"><span class="progress-fill" style="width:' +
+    Math.round(fraction * 100) + '%"></span></span>';
+  var image = show.poster_url ?
+    '<img src="' + esc(show.poster_url) + '" alt="《' + esc(show.title) + '》海報" loading="' +
+    (eager ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer">' : "";
+  return '<div class="poster-frame">' +
+    '<div class="poster-plate" aria-hidden="true"><div class="plate-title">' + esc(show.title) + '</div>' +
+    (show.original_title ? '<div class="plate-original">' + esc(show.original_title) + "</div>" : "") +
+    "</div>" + image + progress + "</div>";
+}
+function bindPosterImages(root){
+  root.querySelectorAll(".poster-frame img").forEach(function(img){
+    function loaded(){ img.classList.add("loaded"); }
+    function failed(){ img.remove(); }
+    img.addEventListener("load",loaded);
+    img.addEventListener("error",failed);
+    if(img.complete){
+      if(img.naturalWidth > 0) loaded(); else failed();
+    }
+  });
+}
+function showHTML(show,index){
+  var meta = [show.platform,seasonLabel(show)].filter(Boolean).join(" · ");
+  var status = [show.status,show.progress].filter(Boolean).join(" · ");
+  return '<button class="show" type="button" data-index="' + index + '" aria-label="查看《' + esc(show.title) + '》詳情">' +
+    posterHTML(show,index < 5) +
+    '<div class="meta">' +
+      '<p class="title">' + esc(show.title) + "</p>" +
+      '<p class="original">' + esc(show.original_title || " ") + "</p>" +
+      '<div class="stars">' + starsHTML(show.rating) + "</div>" +
+      '<div class="status-line"><span class="dot ' + (STATUS_CLASS[show.status] || "dot-want") + '" aria-hidden="true"></span><span>' + esc(status) + "</span></div>" +
+      '<div class="platform-line">' + esc(meta || " ") + "</div>" +
+    "</div></button>";
+}
+function visibleShows(){
+  var list = SHOWS.map(function(show,index){ return {show:show,index:index}; }).filter(function(item){
+    return (state.status === "全部" || item.show.status === state.status) &&
+      (state.platform === "全部" || item.show.platform === state.platform);
+  });
+  if(state.sort === "rating"){
+    list.sort(function(a,b){
+      return ((b.show.rating == null ? -1 : b.show.rating) - (a.show.rating == null ? -1 : a.show.rating)) || a.index - b.index;
+    });
+  }
+  return list;
+}
+function render(){
+  var list = visibleShows();
+  wall.innerHTML = list.length ? list.map(function(item){ return showHTML(item.show,item.index); }).join("") :
+    '<p class="empty-state">這個篩選下還沒有影集</p>';
+  count.textContent = "顯示 " + list.length + " 部";
+  bindPosterImages(wall);
+}
+
+var platforms = ["全部"];
+SHOWS.forEach(function(show){
+  if(show.platform && platforms.indexOf(show.platform) === -1) platforms.push(show.platform);
+});
+platforms.forEach(function(platform){
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip platform-chip";
+  button.textContent = platform;
+  button.dataset.platform = platform;
+  button.setAttribute("aria-pressed",platform === "全部" ? "true" : "false");
+  platformGroup.appendChild(button);
+});
+
+document.querySelectorAll("[data-status]").forEach(function(button){
+  button.addEventListener("click",function(){
+    state.status = button.dataset.status;
+    document.querySelectorAll("[data-status]").forEach(function(item){
+      item.setAttribute("aria-pressed",item === button ? "true" : "false");
+    });
+    render();
+  });
+});
+platformGroup.addEventListener("click",function(event){
+  var button = event.target.closest("[data-platform]");
+  if(!button) return;
+  state.platform = button.dataset.platform;
+  platformGroup.querySelectorAll("[data-platform]").forEach(function(item){
+    item.setAttribute("aria-pressed",item === button ? "true" : "false");
+  });
+  render();
+});
+document.getElementById("sort").addEventListener("change",function(event){
+  state.sort = event.target.value;
+  render();
+});
+
+function detailRow(label,value){
+  return value ? "<dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd>" : "";
+}
+function openDetail(show){
+  var status = [show.status,show.progress].filter(Boolean).join(" · ");
+  var yearCountry = [show.year,show.country].filter(Boolean).join(" · ");
+  panel.innerHTML =
+    '<button class="close" type="button" aria-label="關閉">×</button>' +
+    '<div class="detail-grid">' +
+      '<div class="detail-poster">' + posterHTML(show,true) + "</div>" +
+      '<div class="detail-copy">' +
+        "<h2>" + esc(show.title) + "</h2>" +
+        (show.original_title ? '<p class="detail-original">' + esc(show.original_title) + "</p>" : "") +
+        (show.rating == null ? "" : '<div class="detail-stars">' + starsHTML(show.rating) + "<span>" + esc(show.rating) + " 星</span></div>") +
+        "<dl>" +
+          detailRow("狀態",status) +
+          detailRow("平台",show.platform) +
+          detailRow("季集",seasonLabel(show)) +
+          detailRow("年份",yearCountry) +
+        "</dl>" +
+      "</div>" +
+    "</div>" +
+    (show.review ? '<p class="review">' + esc(show.review) + "</p>" : "");
+  dialog.setAttribute("aria-label","《" + show.title + "》詳情");
+  bindPosterImages(panel);
+  panel.querySelector(".close").addEventListener("click",function(){ dialog.close(); });
+  if(typeof dialog.showModal === "function") dialog.showModal();
+  else dialog.setAttribute("open","");
+}
+wall.addEventListener("click",function(event){
+  var button = event.target.closest(".show");
+  if(!button) return;
+  openDetail(SHOWS[Number(button.dataset.index)]);
+});
+dialog.addEventListener("click",function(event){
+  if(event.target === dialog) dialog.close();
+});
+
+render();
+</script>
+</body>
+</html>
