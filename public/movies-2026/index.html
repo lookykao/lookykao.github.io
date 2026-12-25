@@ -64,6 +64,12 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
 .sort select:focus-visible,.filters button:focus-visible,.tile:focus-visible,.close:focus-visible{
   outline:1px solid var(--accent);outline-offset:2px;
 }
+.view-tabs button{font-size:16px}
+.filter-bar{border-bottom:1px solid var(--border);padding:4px 0}
+.filter-row{display:flex;align-items:flex-start;gap:4px}
+.filter-label{flex:none;padding:13px 4px 0 0;font-size:11px;letter-spacing:.3em;color:var(--dim)}
+.filter-row .filters button{padding:8px 10px;font-size:14px;letter-spacing:.12em}
+[hidden]{display:none!important}
 .count{margin:14px 0 0;text-align:center;font-size:12px;letter-spacing:.15em;color:var(--dim);min-height:16px}
 
 /* Poster wall */
@@ -99,10 +105,33 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .meta .stars{display:block;margin-top:2px;font-size:11px;line-height:16px;letter-spacing:.15em;color:var(--accent)}
-.meta .stars .off{color:var(--star-off)}
+.meta .stars .off,.detail .rating .off{color:var(--star-off)}
+.half{position:relative;display:inline-block;color:var(--star-off)}
+.half::before{content:"★";position:absolute;left:0;top:0;width:50%;overflow:hidden;color:var(--accent)}
 .meta .stars.none{color:transparent}
-.meta .sub{display:block;margin-top:2px;font-size:11px;color:var(--dim);white-space:nowrap;letter-spacing:.05em}
+.meta .sub{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--dim);letter-spacing:.03em}
 .empty{padding:80px 0;text-align:center;font-size:16px;letter-spacing:.2em;color:var(--dim)}
+
+/* 年度十大 (read-only) */
+.top10-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:36px 16px;
+  align-items:start;padding-top:20px;
+}
+@media(min-width:640px){.top10-grid{grid-template-columns:repeat(3,1fr);gap:40px 20px}}
+@media(min-width:1024px){.top10-grid{grid-template-columns:repeat(5,1fr)}}
+.rank-wrap{position:relative;display:block}
+.rank-badge{
+  position:absolute;top:0;left:0;z-index:2;background:var(--accent);color:var(--on-accent);
+  font-size:15px;font-weight:700;line-height:1;padding:7px 10px;letter-spacing:.05em;
+}
+.slot-frame{
+  aspect-ratio:2/3;border:1px dashed var(--border);background:rgba(36,29,19,.45);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+.slot-frame .slot-num{font-size:42px;font-weight:900;line-height:1;color:var(--star-off)}
+.slot-frame .slot-text{font-size:12px;letter-spacing:.35em;text-indent:.35em;color:var(--dim)}
+.top10-grid .meta .t{font-size:15px}
+.slot-meta .t{color:var(--dim)}
 
 /* Detail sheet */
 .overlay{
@@ -156,8 +185,11 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
   </header>
 
   <div class="controls">
-    <div class="filters" role="group" aria-label="依來源篩選" id="filters"></div>
-    <label class="sort">排序
+    <div class="filters view-tabs" role="group" aria-label="檢視方式" id="viewTabs">
+      <button type="button" data-view="wall" aria-pressed="true">海報牆</button>
+      <button type="button" data-view="top10" aria-pressed="false">年度十大</button>
+    </div>
+    <label class="sort" id="sortWrap">排序
       <select id="sort" aria-label="排序方式">
         <option value="added">加入順序</option>
         <option value="rating">評分</option>
@@ -165,9 +197,22 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
       </select>
     </label>
   </div>
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-row">
+      <span class="filter-label">來源</span>
+      <div class="filters" role="group" aria-label="依來源篩選" id="filters"></div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-label">語言</span>
+      <div class="filters" role="group" aria-label="依語言篩選" id="langFilters"></div>
+    </div>
+  </div>
   <p class="count" id="count" aria-live="polite"></p>
   <div class="wall" id="wall"></div>
-  <p class="empty" id="empty" hidden>這個來源還沒有電影</p>
+  <section id="top10" hidden aria-label="年度十大榜單">
+    <div class="top10-grid" id="top10Grid"></div>
+  </section>
+  <p class="empty" id="empty" hidden>這個篩選還沒有電影</p>
 </main>
 
 <div class="overlay" id="overlay">
@@ -183,6 +228,8 @@ var MOVIES = [
     "year": 2026,
     "country": "日本／法國",
     "source": "院線",
+    "language": "日語",
+    "top10_rank": null,
     "poster_url": "https://www.atmovies.com.tw/photo101/fnja28551050/pl_fnja28551050.jpg",
     "rating": null,
     "review": null,
@@ -195,8 +242,10 @@ var MOVIES = [
     "year": 2026,
     "country": "西班牙／法國",
     "source": "院線",
+    "language": "西班牙語",
+    "top10_rank": null,
     "poster_url": "https://www.atmovies.com.tw/photo101/fbes35511966/pl_fbes35511966.jpg",
-    "rating": null,
+    "rating": 5,
     "review": null,
     "watched_month": 12
   },
@@ -207,6 +256,8 @@ var MOVIES = [
     "year": 2026,
     "country": "日本",
     "source": "院線",
+    "language": "日語",
+    "top10_rank": null,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20261008001.jpg",
     "rating": null,
     "review": null,
@@ -219,6 +270,8 @@ var MOVIES = [
     "year": 2026,
     "country": "日本／台灣",
     "source": "影展",
+    "language": "日語",
+    "top10_rank": null,
     "poster_url": "https://k2pic.com/wp/wp-content/uploads/2026/08/KONOGO_Mimage_0825_ol_縦_jp.jpg",
     "rating": null,
     "review": null,
@@ -231,6 +284,8 @@ var MOVIES = [
     "year": 2026,
     "country": "法國",
     "source": "影展",
+    "language": "法語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/O/fofr42007277/poster/pl_fofr42007277_0001.jpg",
     "rating": null,
     "review": null,
@@ -243,8 +298,10 @@ var MOVIES = [
     "year": 2026,
     "country": "香港",
     "source": "院線",
+    "language": "粵語",
+    "top10_rank": null,
     "poster_url": "https://www.atmovies.com.tw/photo101/fwcn36563084/pl_fwcn36563084.jpg",
-    "rating": null,
+    "rating": 3.5,
     "review": null,
     "watched_month": null
   },
@@ -255,6 +312,8 @@ var MOVIES = [
     "year": 2024,
     "country": "台灣／日本／美國",
     "source": "院線",
+    "language": "日語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/B/fbtw39175185/poster/pl_fbtw39175185_0001.jpg",
     "rating": null,
     "review": null,
@@ -267,6 +326,8 @@ var MOVIES = [
     "year": 2026,
     "country": "英國／美國",
     "source": "院線",
+    "language": "英語",
+    "top10_rank": null,
     "poster_url": "https://www.atmovies.com.tw/photo101/foen33764258/pl_foen33764258.jpg",
     "rating": null,
     "review": null,
@@ -279,6 +340,8 @@ var MOVIES = [
     "year": 2026,
     "country": "台灣",
     "source": "院線",
+    "language": "華語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/D/fdcn24585305/poster/pl_fdcn24585305_0001.jpg",
     "rating": null,
     "review": null,
@@ -291,6 +354,8 @@ var MOVIES = [
     "year": 2026,
     "country": "韓國／美國",
     "source": "串流",
+    "language": "韓語",
+    "top10_rank": null,
     "poster_url": "https://wimg.mk.co.kr/news/cms/202610/15/news-p.v1.20261015.203586daf07e4b9c914de8f161941723_P1.jpg",
     "rating": null,
     "review": null,
@@ -303,6 +368,8 @@ var MOVIES = [
     "year": 2026,
     "country": "英國／芬蘭／德國／美國",
     "source": "院線",
+    "language": "英語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/M/fmen27200708/poster/pl_fmen27200708_0001.jpg",
     "rating": null,
     "review": null,
@@ -315,6 +382,8 @@ var MOVIES = [
     "year": 2026,
     "country": "日本",
     "source": "院線",
+    "language": "日語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/L/fljp39094466/poster/pl_fljp39094466_0001.jpg",
     "rating": null,
     "review": null,
@@ -327,6 +396,8 @@ var MOVIES = [
     "year": 2025,
     "country": "挪威／德國／丹麥／法國／瑞典",
     "source": "院線",
+    "language": "挪威語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/S/fsno27714581/poster/pl_fsno27714581_0002.jpg",
     "rating": null,
     "review": null,
@@ -339,6 +410,8 @@ var MOVIES = [
     "year": 2025,
     "country": "英國／美國",
     "source": "院線",
+    "language": "英語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/H/fhen14905854/poster/pl_fhen14905854_0002.jpg",
     "rating": null,
     "review": null,
@@ -351,6 +424,8 @@ var MOVIES = [
     "year": 2026,
     "country": "台灣",
     "source": "院線",
+    "language": "華語",
+    "top10_rank": null,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260724011.jpg",
     "rating": null,
     "review": null,
@@ -363,6 +438,8 @@ var MOVIES = [
     "year": 2025,
     "country": "台灣",
     "source": "院線",
+    "language": "華語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/L/flcn71663219/poster/pl_flcn71663219_0001.jpg",
     "rating": null,
     "review": null,
@@ -375,6 +452,8 @@ var MOVIES = [
     "year": 2026,
     "country": "台灣",
     "source": "影展",
+    "language": "華語",
+    "top10_rank": null,
     "poster_url": "https://p0.pipi.cn/mediaplus/bigdata_crawler_media/e42958bf4943cb5c29801483557f1cc92e970.jpg?imageMogr2/thumbnail/2500x2500%3E",
     "rating": null,
     "review": null,
@@ -387,6 +466,8 @@ var MOVIES = [
     "year": 2026,
     "country": "台灣",
     "source": "院線",
+    "language": "華語",
+    "top10_rank": null,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260505004.jpg",
     "rating": null,
     "review": null,
@@ -399,6 +480,8 @@ var MOVIES = [
     "year": 2026,
     "country": "美國",
     "source": "院線",
+    "language": "英語",
+    "top10_rank": null,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/P/fpen12042730/poster/pl_fpen12042730_0002.jpg",
     "rating": null,
     "review": null,
@@ -411,6 +494,8 @@ var MOVIES = [
     "year": 2025,
     "country": "法國／英語",
     "source": "影展",
+    "language": "英語",
+    "top10_rank": null,
     "poster_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ef/The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg/250px-The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg",
     "rating": null,
     "review": null,
@@ -423,6 +508,8 @@ var MOVIES = [
     "year": 2026,
     "country": "韓國／韓語",
     "source": "影展",
+    "language": "韓語",
+    "top10_rank": null,
     "poster_url": "https://wimg.heraldcorp.com/news/cms/2026/12/01/news-p.v1.20261201.633fb864a90b4b6b961d127443faad02_P1.jpg",
     "rating": null,
     "review": null,
@@ -430,20 +517,24 @@ var MOVIES = [
   }
 ];
 var SOURCES = ["全部", "院線", "串流", "影展"];
-var state = { source: "全部", sort: "added" };
+var state = { source: "全部", language: "全部", sort: "added", view: "wall" };
 
 function esc(s) {
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+function starGlyphs(rating) {
+  var full = Math.floor(rating);
+  var half = rating - full >= 0.5 ? 1 : 0;
+  var off = Math.max(0, 5 - full - half);
+  return "★".repeat(full) +
+    (half ? '<span class="half" aria-hidden="true">★</span>' : "") +
+    (off ? '<span class="off">' + "★".repeat(off) + "</span>" : "");
+}
 function starsHtml(rating) {
   if (rating == null) return '<span class="stars none" aria-hidden="true">★</span>';
-  var full = Math.round(rating);
-  var off = Math.max(0, 5 - full);
-  return '<span class="stars" aria-label="' + rating + ' 星">' +
-    "★".repeat(full) + (off ? '<span class="off">' + "★".repeat(off) + "</span>" : "") +
-    "</span>";
+  return '<span class="stars" aria-label="' + rating + ' 星">' + starGlyphs(rating) + "</span>";
 }
 function frameHtml(m, eager) {
   var plaque = '<div class="plaque"><span class="pt">' + esc(m.title) + "</span>" +
@@ -478,9 +569,30 @@ function renderFilters() {
   }).join("");
 }
 
+function languages() {
+  var seen = {};
+  MOVIES.forEach(function (m, i) {
+    if (!m.language) return;
+    if (!seen[m.language]) seen[m.language] = { name: m.language, count: 0, first: i };
+    seen[m.language].count++;
+  });
+  return Object.keys(seen).map(function (k) { return seen[k]; })
+    .sort(function (a, b) { return (b.count - a.count) || (a.first - b.first); });
+}
+function renderLangFilters() {
+  var langs = ["全部"].concat(languages().map(function (l) { return l.name; }));
+  document.getElementById("langFilters").innerHTML = langs.map(function (s) {
+    return '<button type="button" data-language="' + esc(s) + '" aria-pressed="' +
+      (state.language === s) + '">' + esc(s) + "</button>";
+  }).join("");
+}
+
 function visibleMovies() {
   var list = MOVIES.map(function (m, i) { return { m: m, i: i }; })
-    .filter(function (x) { return state.source === "全部" || x.m.source === state.source; });
+    .filter(function (x) {
+      return (state.source === "全部" || x.m.source === state.source) &&
+        (state.language === "全部" || x.m.language === state.language);
+    });
   list.sort(function (a, b) {
     var pa = a.m.poster_url ? 0 : 1, pb = b.m.poster_url ? 0 : 1;
     if (pa !== pb) return pa - pb;
@@ -496,12 +608,13 @@ function visibleMovies() {
 
 function renderWall() {
   var list = visibleMovies();
+  var active = [state.source, state.language].filter(function (s) { return s !== "全部"; });
   document.getElementById("count").textContent =
-    state.source === "全部" ? "" : state.source + " · " + list.length + " 部";
+    active.length ? active.join(" · ") + " · " + list.length + " 部" : "";
   document.getElementById("empty").hidden = list.length > 0;
   document.getElementById("wall").innerHTML = list.map(function (x) {
     var m = x.m;
-    var sub = [m.watched_month ? m.watched_month + "月" : null, m.source]
+    var sub = [m.watched_month ? m.watched_month + "月" : null, m.source, m.language]
       .filter(Boolean).join(" · ");
     return '<button type="button" class="tile" data-index="' + x.i +
       '" aria-label="查看《' + esc(m.title) + '》詳情">' +
@@ -512,6 +625,55 @@ function renderWall() {
   }).join("");
 }
 
+function renderTop10() {
+  var byRank = {};
+  MOVIES.forEach(function (m, i) {
+    if (m.top10_rank >= 1 && m.top10_rank <= 10) byRank[m.top10_rank] = { m: m, i: i };
+  });
+  var picked = Object.keys(byRank).length;
+  document.getElementById("count").textContent = "年度十大 · 已選 " + picked + " / 10";
+  var html = "";
+  for (var rank = 1; rank <= 10; rank++) {
+    var x = byRank[rank];
+    if (!x) {
+      html += '<div class="slot" aria-label="第 ' + rank + ' 名，尚未選入">' +
+        '<div class="slot-frame"><span class="slot-num">' + rank + "</span>" +
+        '<span class="slot-text">尚未選入</span></div>' +
+        '<span class="meta slot-meta"><span class="t">第 ' + rank + " 名</span>" +
+        '<span class="stars none" aria-hidden="true">★</span>' +
+        '<span class="sub">&nbsp;</span></span></div>';
+    } else {
+      var m = x.m;
+      var sub = [m.language, m.source].filter(Boolean).join(" · ");
+      html += '<button type="button" class="tile" data-index="' + x.i +
+        '" aria-label="年度十大第 ' + rank + " 名，查看《" + esc(m.title) + '》詳情">' +
+        '<span class="rank-wrap"><span class="rank-badge">' + rank + "</span>" +
+        frameHtml(m, false) + "</span>" +
+        '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
+        starsHtml(m.rating) +
+        '<span class="sub">' + esc(sub) + "</span></span></button>";
+    }
+  }
+  document.getElementById("top10Grid").innerHTML = html;
+}
+
+function renderView() {
+  var top10 = state.view === "top10";
+  document.querySelectorAll("#viewTabs button").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === state.view));
+  });
+  document.getElementById("wall").hidden = top10;
+  document.getElementById("top10").hidden = !top10;
+  document.getElementById("filterBar").hidden = top10;
+  document.getElementById("sortWrap").hidden = top10;
+  if (top10) {
+    document.getElementById("empty").hidden = true;
+    renderTop10();
+  } else {
+    renderWall();
+  }
+}
+
 function openDetail(i) {
   var m = MOVIES[i];
   var rows = "";
@@ -520,11 +682,11 @@ function openDetail(i) {
   if (yc) rows += "<div><dt>年份</dt><dd>" + esc(yc) + "</dd></div>";
   rows += "<div><dt>來源</dt><dd>" + esc(m.source) +
     (m.watched_month ? " · 2026 年 " + m.watched_month + " 月" : "") + "</dd></div>";
+  if (m.language) rows += "<div><dt>語言</dt><dd>" + esc(m.language) + "</dd></div>";
+  if (m.top10_rank) rows += "<div><dt>十大</dt><dd>年度十大 · 第 " + m.top10_rank + " 名</dd></div>";
   var rating = "";
   if (m.rating != null) {
-    var full = Math.round(m.rating), off = Math.max(0, 5 - full);
-    rating = '<p class="rating">' + "★".repeat(full) +
-      (off ? '<span class="off">' + "★".repeat(off) + "</span>" : "") +
+    rating = '<p class="rating">' + starGlyphs(m.rating) +
       '<span class="n">' + m.rating + " 星</span></p>";
   }
   document.getElementById("sheet").innerHTML =
@@ -554,10 +716,25 @@ document.getElementById("sort").addEventListener("change", function (e) {
   state.sort = e.target.value;
   renderWall();
 });
-document.getElementById("wall").addEventListener("click", function (e) {
+document.getElementById("langFilters").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-language]");
+  if (!btn) return;
+  state.language = btn.getAttribute("data-language");
+  renderLangFilters();
+  renderWall();
+});
+document.getElementById("viewTabs").addEventListener("click", function (e) {
+  var btn = e.target.closest("button[data-view]");
+  if (!btn) return;
+  state.view = btn.getAttribute("data-view");
+  renderView();
+});
+function tileClick(e) {
   var tile = e.target.closest(".tile");
   if (tile) openDetail(Number(tile.getAttribute("data-index")));
-});
+}
+document.getElementById("wall").addEventListener("click", tileClick);
+document.getElementById("top10Grid").addEventListener("click", tileClick);
 document.getElementById("overlay").addEventListener("click", function (e) {
   if (e.target === this || e.target.id === "close") closeDetail();
 });
@@ -567,7 +744,8 @@ document.addEventListener("keydown", function (e) {
 
 renderStats();
 renderFilters();
-renderWall();
+renderLangFilters();
+renderView();
 </script>
 </body>
 </html>
