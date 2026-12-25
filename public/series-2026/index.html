@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="2026 年度影集清單，共 19 部：追劇中 4 部、追完 14 部、棄劇 1 部。">
+<meta name="description" content="2026 年度影集清單，共 20 部：追劇中 4 部、追完 15 部、棄劇 1 部。">
 <link rel="icon" href="data:,">
 <title>2026 年度影集清單</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,21 +62,19 @@
   .chip[aria-pressed="true"]{color:var(--accent)}
   .chip[aria-pressed="true"]::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1px;background:var(--accent)}
   .platform-chip,.lang-chip{font-size:12px;letter-spacing:.08em}
-  .controls.top10-mode .filter-row{display:none}
-  .wall[hidden],.top10[hidden]{display:none}
-  .rank-badge{position:absolute;z-index:3;top:8px;left:8px;min-width:26px;height:26px;padding:0 6px;display:flex;align-items:center;justify-content:center;background:rgba(16,21,29,.85);border:1px solid rgba(217,164,91,.65);color:var(--accent);font-size:13px;font-weight:700}
-  .top10{max-width:760px;margin:0 auto;padding-top:6px}
-  .top10-row{display:grid;grid-template-columns:56px 72px minmax(0,1fr);gap:18px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--border);background:transparent;padding:16px 4px;text-align:left}
-  button.top10-row{cursor:pointer}
-  button.top10-row:hover .top10-title,button.top10-row:focus-visible .top10-title{color:var(--accent)}
-  .top10-rank{color:var(--accent);font-size:34px;font-weight:900;text-align:center;line-height:1}
-  .top10-row.empty .top10-rank{color:var(--faint)}
-  .top10-poster{width:72px}
-  .top10-empty-frame{aspect-ratio:2/3;border:1px dashed #3a465a;background:rgba(28,37,52,.35);display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:18px}
-  .top10-title{margin:0;font-size:18px;font-weight:600;line-height:1.45}
-  .top10-row.empty .top10-title{color:var(--faint);font-weight:400;letter-spacing:.18em}
-  .top10-original{margin:3px 0 0;color:var(--dim);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-  .top10-meta{margin:5px 0 0;color:var(--faint);font-size:12px;line-height:1.6}
+  .controls.top5-mode .filter-row{display:none}
+  .wall[hidden],.top5[hidden]{display:none}
+  .top5-badge{position:absolute;z-index:3;top:8px;left:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:rgba(16,21,29,.85);border:1px solid rgba(217,164,91,.65);color:var(--accent);font-size:10px}
+  .top5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:38px 24px;padding-top:28px;align-items:start}
+  .top5-item{display:block;width:100%;min-width:0;border:0;background:transparent;padding:0;text-align:left}
+  button.top5-item{cursor:pointer}
+  button.top5-item:hover .poster-frame,button.top5-item:focus-visible .poster-frame{transform:translateY(-4px);box-shadow:0 0 0 1px rgba(217,164,91,.45),0 20px 38px rgba(0,0,0,.62)}
+  .top5-empty-frame{aspect-ratio:2/3;border:1px dashed #3a465a;background:rgba(28,37,52,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--faint)}
+  .top5-empty-frame .diamond{font-size:14px;color:rgba(217,164,91,.55)}
+  .top5-empty-frame .pending{font-size:13px;letter-spacing:.34em;text-indent:.34em}
+  .top5-title{margin:12px 0 0;font-size:16px;font-weight:600;line-height:1.45}
+  .top5-original{margin:3px 0 0;color:var(--dim);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+  .top5-meta{margin:5px 0 0;color:var(--faint);font-size:11px;line-height:1.6}
   .sort-wrap{display:flex;align-items:center;gap:10px;color:var(--faint);font-size:12px;letter-spacing:.22em}
   select{min-height:36px;border:1px solid var(--border);border-radius:0;background:#10151d;color:var(--text);padding:6px 30px 6px 10px;font:inherit;font-size:14px;letter-spacing:.08em}
   .count{min-height:20px;margin:16px 0 0;color:var(--faint);font-size:12px;letter-spacing:.18em;text-align:center}
@@ -140,6 +138,7 @@
   .close:hover{color:var(--text);background:rgba(219,226,236,.07)}
   @media (max-width:900px){
     .wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 18px}
+    .top5{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 18px}
   }
   @media (max-width:640px){
     .wrap{padding:34px 16px 58px}
@@ -161,10 +160,8 @@
     .detail-original{font-size:12px}
     dl{grid-template-columns:42px minmax(0,1fr);gap:7px 10px;margin-top:16px;font-size:13px}
     .review{font-size:15px}
-    .top10-row{grid-template-columns:40px 56px minmax(0,1fr);gap:12px;padding:13px 2px}
-    .top10-rank{font-size:26px}
-    .top10-poster{width:56px}
-    .top10-title{font-size:16px}
+    .top5{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px;padding-top:22px}
+    .top5-title{font-size:15px}
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
@@ -173,7 +170,7 @@
     body{background:#fff;color:#111}
     .controls,.count,footer{display:none}
     .wall{grid-template-columns:repeat(4,1fr)}
-    .title,.top10-title{color:#111}.original,.status-line,.platform-line,.stats,.top10-original,.top10-meta{color:#555}
+    .title,.top5-title{color:#111}.original,.status-line,.platform-line,.stats,.top5-original,.top5-meta{color:#555}
   }
 </style>
 </head>
@@ -183,7 +180,7 @@
     <p class="kicker">2026 · SERIES</p>
     <h1>年度影集清單</h1>
     <div class="rule" aria-hidden="true">◆</div>
-    <p class="stats"><span>今年追了 <b>19</b> 部</span>　·　<span>追劇中 <b>4</b> 部</span>　·　<span>追完 <b>14</b> 部</span>　·　<span>棄劇 <b>1</b> 部</span>　·　<span>平均 <b>4.5</b> 星</span>　·　<span>日語 <b>9</b> 部</span>　·　<span>英語 <b>5</b> 部</span>　·　<span>韓語 <b>5</b> 部</span></p>
+    <p class="stats"><span>今年追了 <b>20</b> 部</span>　·　<span>追劇中 <b>4</b> 部</span>　·　<span>追完 <b>15</b> 部</span>　·　<span>棄劇 <b>1</b> 部</span>　·　<span>平均 <b>4.5</b> 星</span>　·　<span>日語 <b>10</b> 部</span>　·　<span>英語 <b>5</b> 部</span>　·　<span>韓語 <b>5</b> 部</span></p>
   </header>
 
   <div class="controls" id="controls">
@@ -191,7 +188,7 @@
       <div class="group" role="group" aria-label="檢視方式">
         <span class="group-label">檢視</span>
         <button class="chip" type="button" data-view="wall" aria-pressed="true">海報牆</button>
-        <button class="chip" type="button" data-view="top10" aria-pressed="false">年度十大</button>
+        <button class="chip" type="button" data-view="top5" aria-pressed="false">年度五大</button>
       </div>
     </div>
     <div class="control-row filter-row">
@@ -235,7 +232,7 @@
     <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
     <div aria-hidden="true"><div class="skeleton-poster"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
   </main>
-  <section class="top10" id="top10" aria-label="年度十大榜單" hidden></section>
+  <section class="top5" id="top5" aria-label="年度五大" hidden></section>
   <noscript><p class="empty-state">請啟用 JavaScript 以瀏覽影集牆。</p></noscript>
   <footer>— 2026 —</footer>
 </div>
@@ -246,25 +243,26 @@
 
 <script>
 var SHOWS = [
-  {"title":"夢響年代","original_title":"천천히 강렬하게 (Tantara)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"1季（分3部）","episodes":22,"year":2026,"status":"追劇中","progress":"第二部完（第15集）","rating":null,"review":null,"top10_rank":null,"poster_url":"https://i.mydramalist.com/m00Ydq_2f.jpg"},
-  {"title":"疑犯追蹤","original_title":"Person of Interest","country":"美國／英語","language":"英語","platform":"Netflix","season":"全5季","episodes":103,"year":2011,"status":"追完","progress":null,"rating":5,"review":"神劇，AI時代必看","top10_rank":null,"poster_url":"https://upload.wikimedia.org/wikipedia/en/9/9c/Person_of_Interest_Season_1.jpg"},
-  {"title":"深夜食堂","original_title":"深夜食堂 (Shinya Shokudō / Midnight Diner)","country":"日本／日語","language":"日語","platform":"Netflix","season":"全6季","episodes":60,"year":2009,"status":"追劇中","progress":"有一搭沒一搭","rating":4,"review":null,"top10_rank":null,"poster_url":"https://upload.wikimedia.org/wikipedia/en/8/8e/Midnight_Diner_%28Japanese_TV_series%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled"},
-  {"title":"直到T恤乾了為止","original_title":"Tシャツが乾くまで","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2026/06/792749.jpg"},
-  {"title":"有人剛好提起我嗎？","original_title":"俺のこと、なんか言ってた？","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/did-someone-happen-to-mention-me-20261020__body-01.webp.webp"},
-  {"title":"政界怪盜","original_title":"ポリティカルパン (POLITICALUPIN)","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://ni.yam.com/20261214/japan_entertainment_20261214_06-93b563436c1d750a.webp"},
-  {"title":"銀河的一票","original_title":"銀河の一票","country":"日本／日語","language":"日語","platform":"friDay影音","season":"第1季","episodes":11,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://vbmspic.video.friday.tw/GROUP/4903/4903_58128_L.jpg"},
-  {"title":"頭號外交官","original_title":"The Diplomat","country":"美國／英語","language":"英語","platform":"Netflix","season":"全4季","episodes":30,"year":2023,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://web-assets.wearebond.com/diplomat_ver6_xlg.jpg"},
-  {"title":"辯護律師","original_title":"Matlock","country":"美國／英語","language":"英語","platform":"Netflix","season":"2季","episodes":35,"year":2024,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://image.tmdb.org/t/p/w1280/uSDKhPhcnUpcQVrJo4Nrgdjr7y1.jpg"},
-  {"title":"地獄占星師","original_title":"地獄に堕ちるわよ (Straight to Hell)","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":9,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://blog.asianwiki.com/wp-content/uploads/2026/01/Straight_to_Hell-SM1.jpg"},
-  {"title":"大熊餐廳","original_title":"The Bear","country":"美國／英語","language":"英語","platform":"Disney+","season":"全5季","episodes":46,"year":2022,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://upload.wikimedia.org/wikipedia/en/5/54/The_Bear_season_5.png"},
-  {"title":"莎拉的真偽人生","original_title":"레이디 두아 (The Art of Sarah)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://thumb.wikimedia.org/wikipedia/en/thumb/8/87/The_Art_of_Sarah_poster.png/250px-The_Art_of_Sarah_poster.png"},
-  {"title":"愛情怎麼翻譯？","original_title":"이 사랑 통역 되나요? (Can This Love Be Translated?)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":12,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/6/64/%EC%9D%B4_%EC%82%AC%EB%9E%91_%ED%86%B5%EC%97%AD_%EB%90%98%EB%82%98%EC%9A%94_poster.png"},
-  {"title":"晚酌的流派","original_title":"晩酌の流儀 (My Perfect Evening Drink)","country":"日本／日語","language":"日語","platform":"Hami Video","season":"全5季","episodes":72,"year":2022,"status":"追劇中","progress":null,"rating":null,"review":"是配晚餐的小菜","top10_rank":null,"poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2023/06/585006_01.jpg"},
-  {"title":"有一天，會想念這個味道","original_title":"この味もまたいつか恋しくなる (Aftertaste)","country":"日本／日語","language":"日語","platform":"Hami Video","season":"第1季（前後編）","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://realsound.jp/wp-content/uploads/2026/09/20260919-konoazi-17.jpg"},
-  {"title":"非常律師南田南","original_title":"南田南弁護士は天才肌","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":11,"year":2026,"status":"棄劇","progress":"看到第3集","rating":null,"review":null,"top10_rank":null,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/extraordinary-attorney-minami-netflix-2026-poster.webp"},
-  {"title":"百日謊言","original_title":"100일의 거짓말 (100 Days of Deception)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":16,"year":2026,"status":"追劇中","progress":"看到第3集","rating":null,"review":null,"top10_rank":null,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/8/8f/100%EC%9D%BC%EC%9D%98_%EA%B1%B0%EC%A7%93%EB%A7%90_poster.png"},
-  {"title":"現在不是外遇的問題","original_title":"지금 불륜이 문제가 아닙니다 (It's Not an Affair)","country":"韓國／韓語","language":"韓語","platform":"friDay影音","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://vbmspic.video.friday.tw/GROUP/5113/5113_13655_L.jpg"},
-  {"title":"傲慢與偏見","original_title":"Pride and Prejudice","country":"英國／英語","language":"英語","platform":"Netflix","season":"限定劇","episodes":6,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"top10_rank":null,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/20261202-pp-cover.webp"}
+  {"title":"夢響年代","original_title":"천천히 강렬하게 (Tantara)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"1季（分3部）","episodes":22,"year":2026,"status":"追劇中","progress":"第二部完（第15集）","rating":null,"review":null,"in_top5":false,"poster_url":"https://i.mydramalist.com/m00Ydq_2f.jpg"},
+  {"title":"疑犯追蹤","original_title":"Person of Interest","country":"美國／英語","language":"英語","platform":"Netflix","season":"全5季","episodes":103,"year":2011,"status":"追完","progress":null,"rating":5,"review":"神劇，AI時代必看","in_top5":true,"poster_url":"https://upload.wikimedia.org/wikipedia/en/9/9c/Person_of_Interest_Season_1.jpg"},
+  {"title":"深夜食堂","original_title":"深夜食堂 (Shinya Shokudō / Midnight Diner)","country":"日本／日語","language":"日語","platform":"Netflix","season":"全6季","episodes":60,"year":2009,"status":"追劇中","progress":"有一搭沒一搭","rating":4,"review":null,"in_top5":false,"poster_url":"https://upload.wikimedia.org/wikipedia/en/8/8e/Midnight_Diner_%28Japanese_TV_series%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled"},
+  {"title":"直到T恤乾了為止","original_title":"Tシャツが乾くまで","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2026/06/792749.jpg"},
+  {"title":"有人剛好提起我嗎？","original_title":"俺のこと、なんか言ってた？","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":true,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/did-someone-happen-to-mention-me-20261020__body-01.webp.webp"},
+  {"title":"政界怪盜","original_title":"ポリティカルパン (POLITICALUPIN)","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://ni.yam.com/20261214/japan_entertainment_20261214_06-93b563436c1d750a.webp"},
+  {"title":"銀河的一票","original_title":"銀河の一票","country":"日本／日語","language":"日語","platform":"friDay影音","season":"第1季","episodes":11,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://vbmspic.video.friday.tw/GROUP/4903/4903_58128_L.jpg"},
+  {"title":"頭號外交官","original_title":"The Diplomat","country":"美國／英語","language":"英語","platform":"Netflix","season":"全4季","episodes":30,"year":2023,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":true,"poster_url":"https://web-assets.wearebond.com/diplomat_ver6_xlg.jpg"},
+  {"title":"辯護律師","original_title":"Matlock","country":"美國／英語","language":"英語","platform":"Netflix","season":"2季","episodes":35,"year":2024,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://image.tmdb.org/t/p/w1280/uSDKhPhcnUpcQVrJo4Nrgdjr7y1.jpg"},
+  {"title":"地獄占星師","original_title":"地獄に堕ちるわよ (Straight to Hell)","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":9,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://blog.asianwiki.com/wp-content/uploads/2026/01/Straight_to_Hell-SM1.jpg"},
+  {"title":"大熊餐廳","original_title":"The Bear","country":"美國／英語","language":"英語","platform":"Disney+","season":"全5季","episodes":46,"year":2022,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":true,"poster_url":"https://upload.wikimedia.org/wikipedia/en/5/54/The_Bear_season_5.png"},
+  {"title":"莎拉的真偽人生","original_title":"레이디 두아 (The Art of Sarah)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://thumb.wikimedia.org/wikipedia/en/thumb/8/87/The_Art_of_Sarah_poster.png/250px-The_Art_of_Sarah_poster.png"},
+  {"title":"愛情怎麼翻譯？","original_title":"이 사랑 통역 되나요? (Can This Love Be Translated?)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":12,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/6/64/%EC%9D%B4_%EC%82%AC%EB%9E%91_%ED%86%B5%EC%97%AD_%EB%90%98%EB%82%98%EC%9A%94_poster.png"},
+  {"title":"晚酌的流派","original_title":"晩酌の流儀 (My Perfect Evening Drink)","country":"日本／日語","language":"日語","platform":"Hami Video","season":"全5季","episodes":72,"year":2022,"status":"追劇中","progress":null,"rating":null,"review":"是配晚餐的小菜","in_top5":false,"poster_url":"https://www.tvlife.jp/wps/wp-content/uploads/2023/06/585006_01.jpg"},
+  {"title":"有一天，會想念這個味道","original_title":"この味もまたいつか恋しくなる (Aftertaste)","country":"日本／日語","language":"日語","platform":"Hami Video","season":"第1季（前後編）","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://realsound.jp/wp-content/uploads/2026/09/20260919-konoazi-17.jpg"},
+  {"title":"非常律師南田南","original_title":"南田南弁護士は天才肌","country":"日本／日語","language":"日語","platform":"Netflix","season":"第1季","episodes":11,"year":2026,"status":"棄劇","progress":"看到第3集","rating":null,"review":null,"in_top5":false,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/extraordinary-attorney-minami-netflix-2026-poster.webp"},
+  {"title":"百日謊言","original_title":"100일의 거짓말 (100 Days of Deception)","country":"韓國／韓語","language":"韓語","platform":"Netflix","season":"第1季","episodes":16,"year":2026,"status":"追劇中","progress":"看到第3集","rating":null,"review":null,"in_top5":false,"poster_url":"https://upload.wikimedia.org/wikipedia/zh/8/8f/100%EC%9D%BC%EC%9D%98_%EA%B1%B0%EC%A7%93%EB%A7%90_poster.png"},
+  {"title":"現在不是外遇的問題","original_title":"지금 불륜이 문제가 아닙니다 (It's Not an Affair)","country":"韓國／韓語","language":"韓語","platform":"friDay影音","season":"第1季","episodes":8,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://vbmspic.video.friday.tw/GROUP/5113/5113_13655_L.jpg"},
+  {"title":"傲慢與偏見","original_title":"Pride and Prejudice","country":"英國／英語","language":"英語","platform":"Netflix","season":"限定劇","episodes":6,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://media.waynesan.com/supabase/news/waynemvrs/20261202-pp-cover.webp"},
+  {"title":"月夜行路－答案盡在名作之中－","original_title":"月夜行路 －答えは名作の中に－","country":"日本／日語","language":"日語","platform":"friDay影音","season":"第1季","episodes":10,"year":2026,"status":"追完","progress":null,"rating":null,"review":null,"in_top5":false,"poster_url":"https://vbmspic.video.friday.tw/GROUP/4895/4895_30232_L.jpg"}
 ];
 
 var STATUS_CLASS = {"追劇中":"dot-watching","追完":"dot-done","想看":"dot-want","棄劇":"dot-dropped"};
@@ -274,7 +272,7 @@ var count = document.getElementById("count");
 var platformGroup = document.getElementById("platforms");
 var languageGroup = document.getElementById("languages");
 var controls = document.getElementById("controls");
-var top10El = document.getElementById("top10");
+var top5El = document.getElementById("top5");
 var dialog = document.getElementById("detail");
 var panel = document.getElementById("detail-panel");
 
@@ -311,7 +309,7 @@ function posterHTML(show, eager){
   var image = show.poster_url ?
     '<img src="' + esc(show.poster_url) + '" alt="《' + esc(show.title) + '》海報" loading="' +
     (eager ? "eager" : "lazy") + '" decoding="async" referrerpolicy="no-referrer">' : "";
-  var badge = show.top10_rank ? '<span class="rank-badge" aria-label="年度十大第 ' + esc(show.top10_rank) + ' 名">' + esc(show.top10_rank) + "</span>" : "";
+  var badge = show.in_top5 ? '<span class="top5-badge" aria-label="年度五大">◆</span>' : "";
   return '<div class="poster-frame">' + badge +
     '<div class="poster-plate" aria-hidden="true"><div class="plate-title">' + esc(show.title) + '</div>' +
     (show.original_title ? '<div class="plate-original">' + esc(show.original_title) + "</div>" : "") +
@@ -354,42 +352,36 @@ function visibleShows(){
   }
   return list;
 }
-function top10HTML(){
-  var rows = "";
-  for(var rank = 1; rank <= 10; rank++){
-    var index = -1;
-    for(var i = 0; i < SHOWS.length; i++){
-      if(SHOWS[i].top10_rank === rank){ index = i; break; }
-    }
-    if(index === -1){
-      rows += '<div class="top10-row empty"><div class="top10-rank" aria-hidden="true">' + rank + "</div>" +
-        '<div class="top10-poster"><div class="top10-empty-frame" aria-hidden="true">◆</div></div>' +
-        '<div><p class="top10-title">尚未選出</p></div></div>';
-    }else{
-      var show = SHOWS[index];
-      var meta = [show.language,show.platform,seasonLabel(show)].filter(Boolean).join(" · ");
-      rows += '<button class="top10-row" type="button" data-index="' + index + '" aria-label="年度十大第 ' + rank + ' 名，查看《' + esc(show.title) + '》詳情">' +
-        '<div class="top10-rank" aria-hidden="true">' + rank + "</div>" +
-        '<div class="top10-poster">' + posterHTML(show,true) + "</div>" +
-        "<div>" +
-          '<p class="top10-title">' + esc(show.title) + "</p>" +
-          (show.original_title ? '<p class="top10-original">' + esc(show.original_title) + "</p>" : "") +
-          '<p class="top10-meta">' + esc(meta) + "</p>" +
-        "</div></button>";
-    }
+function top5HTML(){
+  var picked = [];
+  SHOWS.forEach(function(show,index){ if(show.in_top5) picked.push({show:show,index:index}); });
+  var cells = picked.slice(0,5).map(function(item){
+    var show = item.show;
+    var meta = [show.language,show.platform,seasonLabel(show)].filter(Boolean).join(" · ");
+    return '<button class="top5-item" type="button" data-index="' + item.index + '" aria-label="年度五大，查看《' + esc(show.title) + '》詳情">' +
+      posterHTML(show,true) +
+      '<p class="top5-title">' + esc(show.title) + "</p>" +
+      (show.original_title ? '<p class="top5-original">' + esc(show.original_title) + "</p>" : "") +
+      '<div class="stars">' + starsHTML(show.rating) + "</div>" +
+      (meta ? '<p class="top5-meta">' + esc(meta) + "</p>" : "") +
+      "</button>";
+  }).join("");
+  for(var i = Math.min(picked.length,5); i < 5; i++){
+    cells += '<div class="top5-item empty" aria-label="年度五大空位，尚未選出">' +
+      '<div class="top5-empty-frame"><span class="diamond" aria-hidden="true">◆</span><span class="pending">尚未選出</span></div></div>';
   }
-  return rows;
+  return cells;
 }
 function render(){
-  var isTop10 = state.view === "top10";
-  controls.classList.toggle("top10-mode",isTop10);
-  wall.hidden = isTop10;
-  top10El.hidden = !isTop10;
-  if(isTop10){
-    top10El.innerHTML = top10HTML();
-    var selected = SHOWS.filter(function(show){ return show.top10_rank >= 1 && show.top10_rank <= 10; }).length;
-    count.textContent = "年度十大 · 已選 " + selected + " / 10";
-    bindPosterImages(top10El);
+  var isTop5 = state.view === "top5";
+  controls.classList.toggle("top5-mode",isTop5);
+  wall.hidden = isTop5;
+  top5El.hidden = !isTop5;
+  if(isTop5){
+    top5El.innerHTML = top5HTML();
+    var selected = Math.min(5, SHOWS.filter(function(show){ return show.in_top5; }).length);
+    count.textContent = "不排名 · 已選 " + selected + " / 5";
+    bindPosterImages(top5El);
     return;
   }
   var list = visibleShows();
@@ -492,7 +484,7 @@ function openDetail(show){
           detailRow("狀態",status) +
           detailRow("平台",show.platform) +
           detailRow("語言",show.language) +
-          detailRow("十大",show.top10_rank ? "年度十大第 " + show.top10_rank + " 名" : "") +
+          detailRow("五大",show.in_top5 ? "年度五大" : "") +
           detailRow("季集",seasonLabel(show)) +
           detailRow("年份",yearCountry) +
         "</dl>" +
@@ -510,8 +502,8 @@ wall.addEventListener("click",function(event){
   if(!button) return;
   openDetail(SHOWS[Number(button.dataset.index)]);
 });
-top10El.addEventListener("click",function(event){
-  var button = event.target.closest(".top10-row[data-index]");
+top5El.addEventListener("click",function(event){
+  var button = event.target.closest(".top5-item[data-index]");
   if(!button) return;
   openDetail(SHOWS[Number(button.dataset.index)]);
 });
