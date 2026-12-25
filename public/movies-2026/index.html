@@ -156,8 +156,45 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
 .detail .rating span.n{margin-left:8px;font-size:14px;letter-spacing:.05em;color:var(--dim)}
 .review{
   margin:20px 0 0;border-top:1px solid var(--border);padding-top:16px;
-  font-size:15px;line-height:1.8;
+  font-size:15px;line-height:1.8;white-space:pre-wrap;
 }
+/* 金句儲存盒 (read-only) */
+.meta .qcount{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--accent);letter-spacing:.08em}
+.quotes{margin:20px 0 0;border-top:1px solid var(--border);padding-top:16px}
+.quotes h3{
+  margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.35em;color:var(--accent);
+}
+.quotes h3 .n{letter-spacing:.05em;color:var(--dim);font-weight:400}
+.quote-list{margin:0;padding:0;list-style:none}
+.quote-list li{padding:14px 4px;border-bottom:1px dotted var(--border)}
+.quote-list li:last-child{border-bottom:0;padding-bottom:2px}
+.quote-list blockquote{
+  margin:0;font-size:16px;line-height:1.85;color:var(--text);white-space:pre-wrap;
+}
+.quote-list blockquote::before{content:"「";color:var(--accent)}
+.quote-list blockquote::after{content:"」";color:var(--accent)}
+.quote-note{margin:6px 0 0;text-align:right;font-size:12px;color:var(--dim);letter-spacing:.06em}
+.quote-empty{
+  border:1px dashed var(--border);background:rgba(36,29,19,.45);
+  padding:22px 16px;text-align:center;
+}
+.quote-empty .mark{display:block;font-size:10px;color:var(--accent);margin-bottom:8px}
+.quote-empty p{margin:0;font-size:13px;letter-spacing:.25em;text-indent:.25em;color:var(--dim)}
+/* 金句盒總覽 */
+.quotes-overview{max-width:720px;margin:0 auto;padding-top:8px}
+.quote-group{padding:22px 0 6px;border-bottom:1px solid var(--border)}
+.quote-group:last-child{border-bottom:0}
+.quote-title{
+  background:none;border:0;padding:4px 0;color:var(--text);text-align:left;
+  font-size:18px;font-weight:700;letter-spacing:.06em;line-height:1.4;
+}
+.quote-title:hover{color:var(--accent)}
+.quote-title .orig{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:.04em}
+.quotes-overview .quote-list blockquote{font-size:17px}
+.quotes-none{padding:72px 16px;text-align:center}
+.quotes-none .mark{display:block;font-size:10px;color:var(--accent);margin-bottom:14px}
+.quotes-none p{margin:0;font-size:16px;letter-spacing:.3em;text-indent:.3em;color:var(--dim);line-height:2}
+.quote-title:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
 .sheet .actions{margin-top:24px;display:flex}
 .close{
   flex:1;background:none;border:1px solid var(--border);color:var(--dim);
@@ -183,6 +220,7 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
     <div class="filters view-tabs" role="group" aria-label="檢視方式" id="viewTabs">
       <button type="button" data-view="wall" aria-pressed="true">海報牆</button>
       <button type="button" data-view="top10" aria-pressed="false">年度五大</button>
+      <button type="button" data-view="quotes" aria-pressed="false">金句盒</button>
     </div>
     <label class="sort" id="sortWrap">排序
       <select id="sort" aria-label="排序方式">
@@ -207,6 +245,9 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
   <section id="top10" hidden aria-label="年度五大（不排名）">
     <div class="top10-grid" id="top10Grid"></div>
   </section>
+  <section id="quotesView" hidden aria-label="金句盒總覽">
+    <div class="quotes-overview" id="quotesList"></div>
+  </section>
   <p class="empty" id="empty" hidden>這個篩選還沒有電影</p>
 </main>
 
@@ -228,6 +269,7 @@ var MOVIES = [
     "poster_url": "https://www.atmovies.com.tw/photo101/fnja28551050/pl_fnja28551050.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": 12
   },
   {
@@ -242,6 +284,7 @@ var MOVIES = [
     "poster_url": "https://www.atmovies.com.tw/photo101/fbes35511966/pl_fbes35511966.jpg",
     "rating": 5,
     "review": null,
+    "quotes": [],
     "watched_month": 12
   },
   {
@@ -256,6 +299,7 @@ var MOVIES = [
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20261008001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": 12
   },
   {
@@ -270,6 +314,7 @@ var MOVIES = [
     "poster_url": "https://k2pic.com/wp/wp-content/uploads/2026/08/KONOGO_Mimage_0825_ol_縦_jp.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -284,6 +329,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/O/fofr42007277/poster/pl_fofr42007277_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -298,6 +344,7 @@ var MOVIES = [
     "poster_url": "https://www.atmovies.com.tw/photo101/fwcn36563084/pl_fwcn36563084.jpg",
     "rating": 3.5,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -312,6 +359,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/B/fbtw39175185/poster/pl_fbtw39175185_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -326,6 +374,7 @@ var MOVIES = [
     "poster_url": "https://www.atmovies.com.tw/photo101/foen33764258/pl_foen33764258.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -340,6 +389,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/D/fdcn24585305/poster/pl_fdcn24585305_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -354,6 +404,7 @@ var MOVIES = [
     "poster_url": "https://wimg.mk.co.kr/news/cms/202610/15/news-p.v1.20261015.203586daf07e4b9c914de8f161941723_P1.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -368,6 +419,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/M/fmen27200708/poster/pl_fmen27200708_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -382,6 +434,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/L/fljp39094466/poster/pl_fljp39094466_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -396,6 +449,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/S/fsno27714581/poster/pl_fsno27714581_0002.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -410,6 +464,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/H/fhen14905854/poster/pl_fhen14905854_0002.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -424,6 +479,7 @@ var MOVIES = [
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260724011.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -438,6 +494,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/L/flcn71663219/poster/pl_flcn71663219_0001.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -452,6 +509,7 @@ var MOVIES = [
     "poster_url": "https://p0.pipi.cn/mediaplus/bigdata_crawler_media/e42958bf4943cb5c29801483557f1cc92e970.jpg?imageMogr2/thumbnail/2500x2500%3E",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -466,6 +524,7 @@ var MOVIES = [
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260505004.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -480,6 +539,7 @@ var MOVIES = [
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/P/fpen12042730/poster/pl_fpen12042730_0002.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -494,6 +554,7 @@ var MOVIES = [
     "poster_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ef/The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg/250px-The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -508,6 +569,7 @@ var MOVIES = [
     "poster_url": "https://wimg.heraldcorp.com/news/cms/2026/12/01/news-p.v1.20261201.633fb864a90b4b6b961d127443faad02_P1.jpg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   },
   {
@@ -522,6 +584,7 @@ var MOVIES = [
     "poster_url": "https://assets.nova.com.tw/nova-media/nova/nova-fd323de4-be7b-4049-85ff-7278b71036bf.jpeg",
     "rating": null,
     "review": null,
+    "quotes": [],
     "watched_month": null
   }
 ];
@@ -556,6 +619,36 @@ function frameHtml(m, eager) {
     plaque + "</div>";
 }
 
+/* 金句：quotes[] 每項可為字串，或 {text, source/note/attribution} */
+function quotesOf(m) {
+  if (!Array.isArray(m.quotes)) return [];
+  return m.quotes.map(function (q) {
+    if (typeof q === "string") return { text: q, note: "" };
+    if (q && typeof q === "object")
+      return { text: q.text || q.quote || "", note: q.source || q.note || q.attribution || "" };
+    return { text: "", note: "" };
+  }).filter(function (q) { return q.text; });
+}
+function quoteCountHtml(m) {
+  var n = quotesOf(m).length;
+  return n ? '<span class="qcount">金句 ' + n + " 句</span>" : "";
+}
+function quoteListHtml(m) {
+  return '<ul class="quote-list">' + quotesOf(m).map(function (q) {
+    return "<li><blockquote>" + esc(q.text) + "</blockquote>" +
+      (q.note ? '<p class="quote-note">— ' + esc(q.note) + "</p>" : "") + "</li>";
+  }).join("") + "</ul>";
+}
+function quotesSectionHtml(m) {
+  var list = quotesOf(m);
+  var body = list.length ? quoteListHtml(m)
+    : '<div class="quote-empty"><span class="mark" aria-hidden="true">◆</span>' +
+      "<p>尚未收錄金句</p></div>";
+  return '<section class="quotes" aria-label="金句儲存盒"><h3>金句儲存盒' +
+    (list.length ? ' <span class="n">· ' + list.length + " 句</span>" : "") +
+    "</h3>" + body + "</section>";
+}
+
 function renderStats() {
   var rated = MOVIES.filter(function (m) { return m.rating != null; });
   var bySource = {};
@@ -568,6 +661,8 @@ function renderStats() {
     var avg = rated.reduce(function (a, m) { return a + m.rating; }, 0) / rated.length;
     parts.push("平均 <b>" + avg.toFixed(1) + "</b> 星");
   }
+  var quoteTotal = MOVIES.reduce(function (a, m) { return a + quotesOf(m).length; }, 0);
+  if (quoteTotal) parts.push("金句 <b>" + quoteTotal + "</b> 句");
   document.getElementById("stats").innerHTML = parts.join("　·　");
 }
 
@@ -630,7 +725,7 @@ function renderWall() {
       frameHtml(m, false) +
       '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
       starsHtml(m.rating) +
-      '<span class="sub">' + esc(sub) + "</span></span></button>";
+      '<span class="sub">' + esc(sub) + "</span>" + quoteCountHtml(m) + "</span></button>";
   }).join("");
 }
 
@@ -648,7 +743,7 @@ function renderTop10() {
       frameHtml(m, false) +
       '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
       starsHtml(m.rating) +
-      '<span class="sub">' + esc(sub) + "</span></span></button>";
+      '<span class="sub">' + esc(sub) + "</span>" + quoteCountHtml(m) + "</span></button>";
   });
   for (var n = pickedList.length; n < 5; n++) {
     html += '<div class="slot" aria-label="待選">' +
@@ -661,18 +756,42 @@ function renderTop10() {
   document.getElementById("top10Grid").innerHTML = html;
 }
 
+function renderQuotes() {
+  var groups = MOVIES.map(function (m, i) { return { m: m, i: i }; })
+    .filter(function (x) { return quotesOf(x.m).length; });
+  var total = groups.reduce(function (a, x) { return a + quotesOf(x.m).length; }, 0);
+  document.getElementById("count").textContent = total
+    ? "共 " + total + " 句 · 來自 " + groups.length + " 部電影" : "";
+  document.getElementById("quotesList").innerHTML = total
+    ? groups.map(function (x) {
+        var m = x.m;
+        return '<article class="quote-group">' +
+          '<button type="button" class="quote-title" data-index="' + x.i +
+          '" aria-label="查看《' + esc(m.title) + '》詳情">《' + esc(m.title) + "》" +
+          (m.original_title ? '<span class="orig">' + esc(m.original_title) + "</span>" : "") +
+          "</button>" + quoteListHtml(m) + "</article>";
+      }).join("")
+    : '<div class="quotes-none"><span class="mark" aria-hidden="true">◆</span>' +
+      "<p>金句盒還是空的</p></div>";
+}
+
 function renderView() {
   var top10 = state.view === "top10";
+  var quotes = state.view === "quotes";
   document.querySelectorAll("#viewTabs button").forEach(function (b) {
     b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === state.view));
   });
-  document.getElementById("wall").hidden = top10;
+  document.getElementById("wall").hidden = top10 || quotes;
   document.getElementById("top10").hidden = !top10;
-  document.getElementById("filterBar").hidden = top10;
-  document.getElementById("sortWrap").hidden = top10;
+  document.getElementById("quotesView").hidden = !quotes;
+  document.getElementById("filterBar").hidden = top10 || quotes;
+  document.getElementById("sortWrap").hidden = top10 || quotes;
   if (top10) {
     document.getElementById("empty").hidden = true;
     renderTop10();
+  } else if (quotes) {
+    document.getElementById("empty").hidden = true;
+    renderQuotes();
   } else {
     renderWall();
   }
@@ -699,6 +818,7 @@ function openDetail(i) {
     (m.original_title ? '<p class="orig">' + esc(m.original_title) + "</p>" : "") +
     "<dl>" + rows + "</dl>" + rating + "</div></div>" +
     (m.review ? '<p class="review">' + esc(m.review) + "</p>" : "") +
+    quotesSectionHtml(m) +
     '<div class="actions"><button type="button" class="close" id="close">關閉</button></div>';
   document.getElementById("overlay").classList.add("open");
   document.body.style.overflow = "hidden";
@@ -739,6 +859,10 @@ function tileClick(e) {
 }
 document.getElementById("wall").addEventListener("click", tileClick);
 document.getElementById("top10Grid").addEventListener("click", tileClick);
+document.getElementById("quotesList").addEventListener("click", function (e) {
+  var btn = e.target.closest(".quote-title");
+  if (btn) openDetail(Number(btn.getAttribute("data-index")));
+});
 document.getElementById("overlay").addEventListener("click", function (e) {
   if (e.target === this || e.target.id === "close") closeDetail();
 });
