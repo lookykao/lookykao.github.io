@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>2026 年度電影清單</title>
-<meta name="description" content="2026 年度電影清單，共 21 部：院線 15 部、影展 5 部、串流 1 部。">
+<meta name="description" content="2026 年度電影清單，共 22 部：院線 16 部、影展 5 部、串流 1 部。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
@@ -112,23 +112,18 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
 .meta .sub{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--dim);letter-spacing:.03em}
 .empty{padding:80px 0;text-align:center;font-size:16px;letter-spacing:.2em;color:var(--dim)}
 
-/* 年度十大 (read-only) */
+/* 年度五大 (read-only) */
 .top10-grid{
   display:grid;grid-template-columns:repeat(2,1fr);gap:36px 16px;
   align-items:start;padding-top:20px;
 }
 @media(min-width:640px){.top10-grid{grid-template-columns:repeat(3,1fr);gap:40px 20px}}
 @media(min-width:1024px){.top10-grid{grid-template-columns:repeat(5,1fr)}}
-.rank-wrap{position:relative;display:block}
-.rank-badge{
-  position:absolute;top:0;left:0;z-index:2;background:var(--accent);color:var(--on-accent);
-  font-size:15px;font-weight:700;line-height:1;padding:7px 10px;letter-spacing:.05em;
-}
 .slot-frame{
   aspect-ratio:2/3;border:1px dashed var(--border);background:rgba(36,29,19,.45);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
 }
-.slot-frame .slot-num{font-size:42px;font-weight:900;line-height:1;color:var(--star-off)}
+.slot-frame .slot-mark{font-size:10px;line-height:1;color:var(--accent)}
 .slot-frame .slot-text{font-size:12px;letter-spacing:.35em;text-indent:.35em;color:var(--dim)}
 .top10-grid .meta .t{font-size:15px}
 .slot-meta .t{color:var(--dim)}
@@ -187,7 +182,7 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
   <div class="controls">
     <div class="filters view-tabs" role="group" aria-label="檢視方式" id="viewTabs">
       <button type="button" data-view="wall" aria-pressed="true">海報牆</button>
-      <button type="button" data-view="top10" aria-pressed="false">年度十大</button>
+      <button type="button" data-view="top10" aria-pressed="false">年度五大</button>
     </div>
     <label class="sort" id="sortWrap">排序
       <select id="sort" aria-label="排序方式">
@@ -209,7 +204,7 @@ h1{margin:8px 0 0;font-size:32px;font-weight:900;letter-spacing:.2em;text-indent
   </div>
   <p class="count" id="count" aria-live="polite"></p>
   <div class="wall" id="wall"></div>
-  <section id="top10" hidden aria-label="年度十大榜單">
+  <section id="top10" hidden aria-label="年度五大（不排名）">
     <div class="top10-grid" id="top10Grid"></div>
   </section>
   <p class="empty" id="empty" hidden>這個篩選還沒有電影</p>
@@ -229,7 +224,7 @@ var MOVIES = [
     "country": "日本／法國",
     "source": "院線",
     "language": "日語",
-    "top10_rank": null,
+    "in_top10": true,
     "poster_url": "https://www.atmovies.com.tw/photo101/fnja28551050/pl_fnja28551050.jpg",
     "rating": null,
     "review": null,
@@ -243,7 +238,7 @@ var MOVIES = [
     "country": "西班牙／法國",
     "source": "院線",
     "language": "西班牙語",
-    "top10_rank": null,
+    "in_top10": true,
     "poster_url": "https://www.atmovies.com.tw/photo101/fbes35511966/pl_fbes35511966.jpg",
     "rating": 5,
     "review": null,
@@ -257,7 +252,7 @@ var MOVIES = [
     "country": "日本",
     "source": "院線",
     "language": "日語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20261008001.jpg",
     "rating": null,
     "review": null,
@@ -271,7 +266,7 @@ var MOVIES = [
     "country": "日本／台灣",
     "source": "影展",
     "language": "日語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://k2pic.com/wp/wp-content/uploads/2026/08/KONOGO_Mimage_0825_ol_縦_jp.jpg",
     "rating": null,
     "review": null,
@@ -285,7 +280,7 @@ var MOVIES = [
     "country": "法國",
     "source": "影展",
     "language": "法語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/O/fofr42007277/poster/pl_fofr42007277_0001.jpg",
     "rating": null,
     "review": null,
@@ -299,7 +294,7 @@ var MOVIES = [
     "country": "香港",
     "source": "院線",
     "language": "粵語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://www.atmovies.com.tw/photo101/fwcn36563084/pl_fwcn36563084.jpg",
     "rating": 3.5,
     "review": null,
@@ -313,7 +308,7 @@ var MOVIES = [
     "country": "台灣／日本／美國",
     "source": "院線",
     "language": "日語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/B/fbtw39175185/poster/pl_fbtw39175185_0001.jpg",
     "rating": null,
     "review": null,
@@ -327,7 +322,7 @@ var MOVIES = [
     "country": "英國／美國",
     "source": "院線",
     "language": "英語",
-    "top10_rank": null,
+    "in_top10": true,
     "poster_url": "https://www.atmovies.com.tw/photo101/foen33764258/pl_foen33764258.jpg",
     "rating": null,
     "review": null,
@@ -341,7 +336,7 @@ var MOVIES = [
     "country": "台灣",
     "source": "院線",
     "language": "華語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/D/fdcn24585305/poster/pl_fdcn24585305_0001.jpg",
     "rating": null,
     "review": null,
@@ -355,7 +350,7 @@ var MOVIES = [
     "country": "韓國／美國",
     "source": "串流",
     "language": "韓語",
-    "top10_rank": null,
+    "in_top10": true,
     "poster_url": "https://wimg.mk.co.kr/news/cms/202610/15/news-p.v1.20261015.203586daf07e4b9c914de8f161941723_P1.jpg",
     "rating": null,
     "review": null,
@@ -369,7 +364,7 @@ var MOVIES = [
     "country": "英國／芬蘭／德國／美國",
     "source": "院線",
     "language": "英語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/M/fmen27200708/poster/pl_fmen27200708_0001.jpg",
     "rating": null,
     "review": null,
@@ -383,7 +378,7 @@ var MOVIES = [
     "country": "日本",
     "source": "院線",
     "language": "日語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/L/fljp39094466/poster/pl_fljp39094466_0001.jpg",
     "rating": null,
     "review": null,
@@ -397,7 +392,7 @@ var MOVIES = [
     "country": "挪威／德國／丹麥／法國／瑞典",
     "source": "院線",
     "language": "挪威語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/S/fsno27714581/poster/pl_fsno27714581_0002.jpg",
     "rating": null,
     "review": null,
@@ -411,7 +406,7 @@ var MOVIES = [
     "country": "英國／美國",
     "source": "院線",
     "language": "英語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2023/H/fhen14905854/poster/pl_fhen14905854_0002.jpg",
     "rating": null,
     "review": null,
@@ -425,7 +420,7 @@ var MOVIES = [
     "country": "台灣",
     "source": "院線",
     "language": "華語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260724011.jpg",
     "rating": null,
     "review": null,
@@ -439,7 +434,7 @@ var MOVIES = [
     "country": "台灣",
     "source": "院線",
     "language": "華語",
-    "top10_rank": null,
+    "in_top10": true,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2025/L/flcn71663219/poster/pl_flcn71663219_0001.jpg",
     "rating": null,
     "review": null,
@@ -453,7 +448,7 @@ var MOVIES = [
     "country": "台灣",
     "source": "影展",
     "language": "華語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://p0.pipi.cn/mediaplus/bigdata_crawler_media/e42958bf4943cb5c29801483557f1cc92e970.jpg?imageMogr2/thumbnail/2500x2500%3E",
     "rating": null,
     "review": null,
@@ -467,7 +462,7 @@ var MOVIES = [
     "country": "台灣",
     "source": "院線",
     "language": "華語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://www.unicornpopcorn.com.tw/ForVsWeb/upload/film/film_20260505004.jpg",
     "rating": null,
     "review": null,
@@ -481,7 +476,7 @@ var MOVIES = [
     "country": "美國",
     "source": "院線",
     "language": "英語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://aws.photos.atmovies.com.tw/film/2026/P/fpen12042730/poster/pl_fpen12042730_0002.jpg",
     "rating": null,
     "review": null,
@@ -495,7 +490,7 @@ var MOVIES = [
     "country": "法國／英語",
     "source": "影展",
     "language": "英語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/ef/The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg/250px-The_Wizard_of_the_Kremlin_film_Theatrical_release_poster_%282025%29.jpg",
     "rating": null,
     "review": null,
@@ -509,8 +504,22 @@ var MOVIES = [
     "country": "韓國／韓語",
     "source": "影展",
     "language": "韓語",
-    "top10_rank": null,
+    "in_top10": false,
     "poster_url": "https://wimg.heraldcorp.com/news/cms/2026/12/01/news-p.v1.20261201.633fb864a90b4b6b961d127443faad02_P1.jpg",
+    "rating": null,
+    "review": null,
+    "watched_month": null
+  },
+  {
+    "title": "懺悔",
+    "original_title": "時には懺悔を / The Brightest Sun",
+    "director": "中島哲也",
+    "year": 2026,
+    "country": "日本／日語",
+    "source": "院線",
+    "language": "日語",
+    "in_top10": false,
+    "poster_url": "https://assets.nova.com.tw/nova-media/nova/nova-fd323de4-be7b-4049-85ff-7278b71036bf.jpeg",
     "rating": null,
     "review": null,
     "watched_month": null
@@ -626,33 +635,28 @@ function renderWall() {
 }
 
 function renderTop10() {
-  var byRank = {};
-  MOVIES.forEach(function (m, i) {
-    if (m.top10_rank >= 1 && m.top10_rank <= 10) byRank[m.top10_rank] = { m: m, i: i };
-  });
-  var picked = Object.keys(byRank).length;
-  document.getElementById("count").textContent = "年度十大 · 已選 " + picked + " / 10";
+  var pickedList = MOVIES.map(function (m, i) { return { m: m, i: i }; })
+    .filter(function (x) { return x.m.in_top10; }).slice(0, 5);
+  document.getElementById("count").textContent =
+    "不排名 · 已選 " + pickedList.length + " / 5";
   var html = "";
-  for (var rank = 1; rank <= 10; rank++) {
-    var x = byRank[rank];
-    if (!x) {
-      html += '<div class="slot" aria-label="第 ' + rank + ' 名，尚未選入">' +
-        '<div class="slot-frame"><span class="slot-num">' + rank + "</span>" +
-        '<span class="slot-text">尚未選入</span></div>' +
-        '<span class="meta slot-meta"><span class="t">第 ' + rank + " 名</span>" +
-        '<span class="stars none" aria-hidden="true">★</span>' +
-        '<span class="sub">&nbsp;</span></span></div>';
-    } else {
-      var m = x.m;
-      var sub = [m.language, m.source].filter(Boolean).join(" · ");
-      html += '<button type="button" class="tile" data-index="' + x.i +
-        '" aria-label="年度十大第 ' + rank + " 名，查看《" + esc(m.title) + '》詳情">' +
-        '<span class="rank-wrap"><span class="rank-badge">' + rank + "</span>" +
-        frameHtml(m, false) + "</span>" +
-        '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
-        starsHtml(m.rating) +
-        '<span class="sub">' + esc(sub) + "</span></span></button>";
-    }
+  pickedList.forEach(function (x) {
+    var m = x.m;
+    var sub = [m.language, m.source].filter(Boolean).join(" · ");
+    html += '<button type="button" class="tile" data-index="' + x.i +
+      '" aria-label="年度五大，查看《' + esc(m.title) + '》詳情">' +
+      frameHtml(m, false) +
+      '<span class="meta"><span class="t">' + esc(m.title) + "</span>" +
+      starsHtml(m.rating) +
+      '<span class="sub">' + esc(sub) + "</span></span></button>";
+  });
+  for (var n = pickedList.length; n < 5; n++) {
+    html += '<div class="slot" aria-label="待選">' +
+      '<div class="slot-frame"><span class="slot-mark" aria-hidden="true">◆</span>' +
+      '<span class="slot-text">待選</span></div>' +
+      '<span class="meta slot-meta"><span class="t">待選</span>' +
+      '<span class="stars none" aria-hidden="true">★</span>' +
+      '<span class="sub">&nbsp;</span></span></div>';
   }
   document.getElementById("top10Grid").innerHTML = html;
 }
@@ -683,7 +687,7 @@ function openDetail(i) {
   rows += "<div><dt>來源</dt><dd>" + esc(m.source) +
     (m.watched_month ? " · 2026 年 " + m.watched_month + " 月" : "") + "</dd></div>";
   if (m.language) rows += "<div><dt>語言</dt><dd>" + esc(m.language) + "</dd></div>";
-  if (m.top10_rank) rows += "<div><dt>十大</dt><dd>年度十大 · 第 " + m.top10_rank + " 名</dd></div>";
+  if (m.in_top10) rows += "<div><dt>五大</dt><dd>年度五大（不排名）</dd></div>";
   var rating = "";
   if (m.rating != null) {
     rating = '<p class="rating">' + starGlyphs(m.rating) +
